@@ -29,7 +29,7 @@ function bill(o){
   o.items.forEach(function(l){var a=String(l).split("|");h+='<div class="r"><span>'+esc(a[0])+' x '+esc(a[1])+'</span><span>'+(a[0]*a[2]||0)+'</span></div>'});
   return h+'<hr><div class="r"><b>TOTAL</b><b>Rs '+esc(o.total)+'</b></div>'+(o.note?'<hr>Note: '+esc(o.note):'')+'<hr><div class="c">Thank you! Visit again</div><br><br><br>';
 }
-function ascii(s){return String(s).replace(/[^\x20-\x7E]/g,"?")}
+function ascii(s){return String(s).replace(/[\u00a0\u202f]/g," ").replace(/[^\x20-\x7E]/g,"?")}
 function wr(l,r){var w=32-r.length-1,n=ascii(l),out=[];while(n.length>w){out.push(n.slice(0,w));n=n.slice(w)}out.push(n+" ".repeat(Math.max(1,32-n.length-r.length))+r);return out.join("\n")}
 function rawData(o){
   var hr="-".repeat(32),L=["\x1ba\x01\x1bE\x01"+NAME.toUpperCase()+"\x1bE\x00","Order #"+ascii(o.id),ascii(new Date(o.ts).toLocaleString("en-IN")),"\x1ba\x00"+hr,"Table: "+ascii(o.table||"-")+(o.name?"  Name: "+ascii(o.name):""),hr];
