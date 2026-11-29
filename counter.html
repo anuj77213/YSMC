@@ -38,7 +38,7 @@ function rawData(o){
   L.push(hr,"\x1ba\x01Thank you! Visit again\x1ba\x00","","","","");
   return new TextEncoder().encode("\x1b@"+L.join("\n")+"\n");
 }
-function rbUrl(o){return "intent:base64,"+btoa(String.fromCharCode.apply(null,rawData(o)))+"#Intent;scheme=RawBT;package=ru.a402d.RawBTprinter;end;"}
+function rbUrl(o){return "intent:base64,"+btoa(String.fromCharCode.apply(null,rawData(o)))+"#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;"}
 function raw(o){
   var data=rawData(o),w=port.writable.getWriter();
   return w.write(data).then(function(){w.releaseLock()},function(e){try{w.releaseLock()}catch(x){}throw e});
