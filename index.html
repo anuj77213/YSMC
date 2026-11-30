@@ -105,6 +105,7 @@ label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:12p
 .hint{font-size:13px;color:var(--muted);margin:12px 0}
 .go{display:flex;justify-content:space-between;width:100%;background:var(--ok);color:#fff;font-weight:800;padding:16px 20px;border-radius:14px;text-decoration:none}
 .cp{display:block;margin:12px auto 0;border:0;background:none;color:var(--pri);font-weight:700}
+.ok.big{background:#e2f6ea;border-color:#1c8a5a;font-size:16px;text-align:center;line-height:1.6}
 .ok{display:none;background:#e9f7ef;border:1px solid #b7e1c8;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 </style>
@@ -264,14 +265,24 @@ function ensureId(){
   if (!oid || s !== sig){oid = Date.now().toString(36).slice(-4).toUpperCase() + Math.random().toString(36).slice(2,4).toUpperCase(); sig = s}
   return oid;
 }
-function showOk(msg){$("ok").innerHTML = msg; $("ok").style.display = "block"; $("nw").style.display = "block"}
+var es = null, ackTimer = null;
+function ackOk(id){showOk("✅ <b>Order successfully place ho gaya!</b><br>Order #"+id+" · Table "+CAFE.table+"<br>Aapka order cafe ko mil gaya aur bill print ho gaya. Thoda intezaar karein 😊", true)}
+function waitAck(id){
+  if (es){es.close(); es = null} clearTimeout(ackTimer);
+  try{
+    es = new EventSource("https://ntfy.sh/"+CAFE.printTopic+"-ack/sse?since=10m");
+    es.onmessage = function(e){try{var m = JSON.parse(e.data); if (m.event !== "message") return; var a = JSON.parse(m.message); if (a.id === id){ackOk(id); es.close(); es = null; clearTimeout(ackTimer)}}catch(x){}};
+  }catch(x){}
+  ackTimer = setTimeout(function(){if (es){es.close(); es = null} showOk("Order #"+id+" cafe ko bhej diya gaya hai, par print ki confirmation abhi nahi mili. WhatsApp par bhi bhej dein ya counter par poochh lein.")}, 90000);
+}
+function showOk(msg, big){$("ok").className = "ok" + (big ? " big" : ""); $("ok").innerHTML = msg; $("ok").style.display = "block"; $("nw").style.display = "block"}
 function sendToCounter(){
-  var t = totals(), L = [];
+  var id = oid, t = totals(), L = [];
   items.forEach(function(i){var q = cart[i.id]; if (q) L.push(q+"|"+i.name+"|"+i.price)});
   var o = {id:oid, table:CAFE.table, name:$("nm").value.trim().slice(0,40), note:$("nt").value.trim().slice(0,200), items:L, total:t.s, ts:Date.now()};
   var bad = "⚠ Order counter tak nahi pahuncha. Kripya WhatsApp se zaroor bhejein.";
   showOk("Order #"+oid+" bhej rahe hain…");
-  try{fetch("https://ntfy.sh/"+CAFE.printTopic, {method:"POST", body:JSON.stringify(o), keepalive:true}).then(function(r){if (!r.ok) throw 0; showOk("🎉 Order #"+oid+" counter ko bhej diya. WhatsApp khule to wahan <b>Send</b> zaroor dabayein.")}).catch(function(){showOk(bad)})}catch(e){showOk(bad)}
+  try{fetch("https://ntfy.sh/"+CAFE.printTopic, {method:"POST", body:JSON.stringify(o), keepalive:true}).then(function(r){if (!r.ok) throw 0; showOk("✓ Order #"+id+" cafe ko bhej diya. Print confirm hone ka intezaar…<br>WhatsApp khule to wahan <b>Send</b> zaroor dabayein."); waitAck(id)}).catch(function(){showOk(bad)})}catch(e){showOk(bad)}
 }
 function message(){
   var t = totals(), s = "*Naya Order*" + (oid ? " #" + oid : "") + "\nTable: " + (CAFE.table || "-") + "\nNaam: " + ($("nm").value || "-") + "\n\n";
