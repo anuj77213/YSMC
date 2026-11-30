@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Chashni – Counter</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>The Yuvi's Cafe – Counter</title>
 <style>
 body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fffaf1;color:#2d2218}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;background:#fff;border-bottom:1px solid #f3e5cd;position:sticky;top:0}
@@ -13,11 +13,11 @@ main{padding:20px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,m
 #bill{display:none}
 @media print{body>*:not(#bill){display:none!important}#bill{display:block;box-sizing:border-box;width:48mm;padding:2mm 3mm;font:12px/1.35 monospace;color:#000;background:#fff}@page{size:auto;margin:0}.r{display:flex;justify-content:space-between;gap:6px}.c{text-align:center}hr{border:0;border-top:1px dashed #000}}
 </style></head><body>
-<header><h1>🧾 Chashni – Counter</h1><div class="bar"><span id="st">Press Start</span><label><input type="checkbox" id="auto" checked> Auto print</label><label><input type="checkbox" id="rb"> RawBT (Android)</label><button id="go">Start</button><button class="g" id="pr">Connect printer</button><button class="g" id="test">Test print</button></div></header>
+<header><h1>🧾 The Yuvi's Cafe – Counter</h1><div class="bar"><span id="st">Press Start</span><label><input type="checkbox" id="auto" checked> Auto print</label><label><input type="checkbox" id="rb"> RawBT (Android)</label><button id="go">Start</button><button class="g" id="pr">Connect printer</button><button class="g" id="test">Test print</button></div></header>
 <main id="list"><p class="n">Naye orders yahan dikhenge aur bill apne aap print hoga.</p></main>
 <div id="bill"></div>
 <script>
-var TOPIC="chashni-5ccc24498293c2", NAME="Chashni";
+var TOPIC="chashni-5ccc24498293c2", NAME="The Yuvi's Cafe";
 var $=function(i){return document.getElementById(i)};
 var done=[],queue=[],busy=false,ac=null,orders=[],port=null,started=false;
 try{done=JSON.parse(localStorage.getItem("done")||"[]")}catch(e){}
