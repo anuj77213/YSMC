@@ -10,6 +10,10 @@ button.g{background:#fff;color:#e8590c;border:1px solid #f3e5cd;padding:6px 14px
 main{padding:20px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
 .o{background:#fff;border:1px solid #f3e5cd;border-radius:16px;padding:16px}.o.new{border-color:#e8590c;box-shadow:0 0 0 3px rgba(232,89,12,.2)}
 .o h3{margin:0}.o ul{margin:8px 0;padding-left:18px}.n{color:#7a6c5d;font-size:14px}.pbtn{display:inline-block;background:linear-gradient(135deg,#ff8a1f,#e8420b);color:#fff;text-decoration:none;font-weight:700;border-radius:99px;padding:10px 18px}
+.o.done{border-color:#1c8a5a;background:#effaf3}
+.bd{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+.bd.n{background:#ffe8d6;color:#b9482a}.bd.d{background:#1c8a5a;color:#fff}
+.pbtn.dn{background:#fff;color:#1c8a5a;border:1px solid #1c8a5a}
 #bill{display:none}
 @media print{body>*:not(#bill){display:none!important}#bill{display:block;box-sizing:border-box;width:48mm;padding:2mm 3mm;font:12px/1.35 monospace;color:#000;background:#fff}@page{size:auto;margin:0}.r{display:flex;justify-content:space-between;gap:6px}.c{text-align:center}hr{border:0;border-top:1px dashed #000}}
 </style></head><body>
@@ -23,6 +27,9 @@ var done=[],queue=[],busy=false,ac=null,orders=[],port=null,started=false;
 try{done=JSON.parse(localStorage.getItem("done")||"[]")}catch(e){}
 function save(){try{localStorage.setItem("done",JSON.stringify(done.slice(-300)))}catch(e){}}
 function mark(id){if(done.indexOf(id)<0){done.push(id);save()}}
+var acked=[];
+function ack(id){if(acked.indexOf(id)>=0||/^TEST/.test(id))return;acked.push(id);try{fetch("https://ntfy.sh/"+TOPIC+"-ack",{method:"POST",body:JSON.stringify({id:id,status:"printed",ts:Date.now()})}).catch(function(){})}catch(e){}}
+function printed(id){mark(id);ack(id)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function bill(o){
   var h='<div class="c"><b>'+esc(NAME.toUpperCase())+'</b><br>Order #'+esc(o.id)+'<br>'+new Date(o.ts).toLocaleString("en-IN")+'</div><hr><div>Table: <b>'+esc(o.table||"-")+'</b>'+(o.name?'<br>Name: '+esc(o.name):'')+'</div><hr>';
@@ -47,13 +54,14 @@ function raw(o){
 function openPort(p){return p.open({baudRate:9600}).then(function(){port=p;$("pr").textContent="Printer connected ✓"})}
 function pump(){
   if(busy||!queue.length)return;busy=true;var o=queue.shift();
-  var fin=function(){mark(o.id);busy=false;draw();setTimeout(pump,800)};
+  var fin=function(){printed(o.id);busy=false;draw();setTimeout(pump,800)};
   var web=function(){$("bill").innerHTML=bill(o);setTimeout(function(){window.print();fin()},150)};
   if(port)raw(o).then(fin,function(){port=null;$("pr").textContent="Connect printer";web()});else if($("rb").checked){busy=false;draw();setTimeout(pump,0)}else web();
 }
 function draw(){
   $("list").innerHTML=orders.length?orders.map(function(o,i){
-    return '<div class="o'+(done.indexOf(o.id)<0?' new':'')+'"><h3>Table '+esc(o.table||"-")+' · #'+esc(o.id)+'</h3><div class="n">'+new Date(o.ts).toLocaleTimeString("en-IN")+(o.name?' · '+esc(o.name):'')+'</div><ul>'+o.items.map(function(l){var a=String(l).split("|");return '<li>'+esc(a[0])+' x '+esc(a[1])+'</li>'}).join("")+'</ul><b>₹'+esc(o.total)+'</b>'+(o.note?'<div class="n">Note: '+esc(o.note)+'</div>':'')+'<div style="margin-top:10px">'+($("rb").checked?'<a class="pbtn" data-p="'+esc(o.id)+'" href="'+rbUrl(o)+'">🖨 Print (RawBT)</a>':'<button class="g" data-i="'+i+'">Reprint</button>')+'</div></div>';
+    var d=done.indexOf(o.id)>=0;
+    return '<div class="o '+(d?'done':'new')+'"><h3>Table '+esc(o.table||"-")+' · #'+esc(o.id)+' <span class="bd '+(d?'d">✓ PRINT HO GAYA':'n">NAYA')+'</span></h3><div class="n">'+new Date(o.ts).toLocaleTimeString("en-IN")+(o.name?' · '+esc(o.name):'')+'</div><ul>'+o.items.map(function(l){var a=String(l).split("|");return '<li>'+esc(a[0])+' x '+esc(a[1])+'</li>'}).join("")+'</ul><b>₹'+esc(o.total)+'</b>'+(o.note?'<div class="n">Note: '+esc(o.note)+'</div>':'')+'<div style="margin-top:10px">'+($("rb").checked?'<a class="pbtn'+(d?' dn':'')+'" data-p="'+esc(o.id)+'" href="'+rbUrl(o)+'">🖨 '+(d?'Dobara print':'Print')+' (RawBT)</a>':'<button class="g" data-i="'+i+'">'+(d?'Dobara print':'Reprint')+'</button>')+'</div></div>';
   }).join(""):'<p class="n">Naye orders yahan dikhenge aur bill apne aap print hoga.</p>';
 }
 function beep(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.value=.2;o.start();o.stop(ac.currentTime+.4)}catch(e){}}
@@ -75,6 +83,6 @@ $("auto").onchange=function(){if(this.checked){orders.forEach(function(o){mark(o
 if(navigator.serial){$("pr").onclick=function(){navigator.serial.requestPort().then(openPort).catch(function(){});};navigator.serial.addEventListener("disconnect",function(){port=null;$("pr").textContent="Connect printer"})}else{$("pr").style.display="none"}
 $("test").onclick=function(){var t={id:"TEST"+Date.now().toString(36).slice(-3).toUpperCase(),table:"1",name:"Test",note:"Test bill",items:["2|Veggie Pizza|210","1|Cold Coffee|115"],total:535,ts:Date.now()};if($("rb").checked)add(t,false);else{queue.push(t);pump()}};
 $("rb").onchange=draw;if(/Android/i.test(navigator.userAgent))$("rb").checked=true;
-$("list").onclick=function(e){var pb=e.target.closest("[data-p]");if(pb){var id=pb.getAttribute("data-p");setTimeout(function(){mark(id);draw()},400);return}
-  var b=e.target.closest("[data-i]");if(b){queue.push(orders[+b.getAttribute("data-i")]);pump()}};
+$("list").onclick=function(e){var Q="Ye order pehle print ho chuka hai. Dobara print karein?";var pb=e.target.closest("[data-p]");if(pb){var id=pb.getAttribute("data-p");if(done.indexOf(id)>=0&&!confirm(Q)){e.preventDefault();return}setTimeout(function(){printed(id);draw()},400);return}
+  var b=e.target.closest("[data-i]");if(b){var o=orders[+b.getAttribute("data-i")];if(done.indexOf(o.id)>=0&&!confirm(Q))return;queue.push(o);pump()}};
 </script></body></html>
