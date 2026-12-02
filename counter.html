@@ -14,6 +14,8 @@ main{padding:20px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,m
 .bd{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;margin-left:6px;vertical-align:middle}
 .bd.n{background:#ffe8d6;color:#b9482a}.bd.d{background:#1c8a5a;color:#fff}
 .pbtn.dn{background:#fff;color:#1c8a5a;border:1px solid #1c8a5a}
+button.cl{position:absolute;top:10px;right:10px;width:32px;height:32px;padding:0;border-radius:50%;background:#fff;color:#7a6c5d;border:1px solid #f3e5cd;font-size:16px;line-height:1}button.cl:hover{background:#ffe8d6;color:#c0392b}
+.o{position:relative}.o h3{padding-right:38px}
 button.x{color:#c0392b;border-color:#f3c9c4}
 #bill{display:none}
 @media print{body>*:not(#bill){display:none!important}#bill{display:block;box-sizing:border-box;width:48mm;padding:2mm 3mm;font:12px/1.35 monospace;color:#000;background:#fff}@page{size:auto;margin:0}.r{display:flex;justify-content:space-between;gap:6px}.c{text-align:center}hr{border:0;border-top:1px dashed #000}}
@@ -66,7 +68,7 @@ function pump(){
 }
 function card(o){
   var d=done.indexOf(o.id)>=0,h=view==="hist";
-  return '<div class="o '+(d?'done':'new')+'"><h3>Table '+esc(o.table||"-")+' · #'+esc(o.id)+' <span class="bd '+(d?'d">✓ PRINT HO GAYA':'n">NAYA')+'</span></h3><div class="n">'+(h?new Date(o.ts).toLocaleString("en-IN"):new Date(o.ts).toLocaleTimeString("en-IN"))+(o.name?' · '+esc(o.name):'')+'</div><ul>'+o.items.map(function(l){var a=String(l).split("|");return '<li>'+esc(a[0])+' x '+esc(a[1])+'</li>'}).join("")+'</ul><b>₹'+esc(o.total)+'</b>'+(o.note?'<div class="n">Note: '+esc(o.note)+'</div>':'')+'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+($("rb").checked?'<a class="pbtn'+(d?' dn':'')+'" data-p="'+esc(o.id)+'" href="'+rbUrl(o)+'">🖨 '+(d?'Dobara print':'Print')+' (RawBT)</a>':'<button class="g" data-i="'+esc(o.id)+'">'+(d?'Dobara print':'Reprint')+'</button>')+(h?'<button class="g x" data-x="'+esc(o.id)+'">🗑 Delete</button>':'')+'</div></div>';
+  return '<div class="o '+(d?'done':'new')+'">'+(h?'':'<button class="cl" data-c="'+esc(o.id)+'" aria-label="Close order" title="Order band karein">✕</button>')+'<h3>Table '+esc(o.table||"-")+' · #'+esc(o.id)+' <span class="bd '+(d?'d">✓ PRINT HO GAYA':'n">NAYA')+'</span></h3><div class="n">'+(h?new Date(o.ts).toLocaleString("en-IN"):new Date(o.ts).toLocaleTimeString("en-IN"))+(o.name?' · '+esc(o.name):'')+'</div><ul>'+o.items.map(function(l){var a=String(l).split("|");return '<li>'+esc(a[0])+' x '+esc(a[1])+'</li>'}).join("")+'</ul><b>₹'+esc(o.total)+'</b>'+(o.note?'<div class="n">Note: '+esc(o.note)+'</div>':'')+'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+($("rb").checked?'<a class="pbtn'+(d?' dn':'')+'" data-p="'+esc(o.id)+'" href="'+rbUrl(o)+'">🖨 '+(d?'Dobara print':'Print')+' (RawBT)</a>':'<button class="g" data-i="'+esc(o.id)+'">'+(d?'Dobara print':'Reprint')+'</button>')+(h?'<button class="g x" data-x="'+esc(o.id)+'">🗑 Delete</button>':'')+'</div></div>';
 }
 function draw(){
   var h=view==="hist",list=h?hist.slice().sort(function(a,b){return b.ts-a.ts}):orders;
@@ -97,6 +99,7 @@ $("rb").onchange=draw;if(/Android/i.test(navigator.userAgent))$("rb").checked=tr
 $("hv").onclick=function(){view=view==="hist"?"live":"hist";draw()};
 $("da").onclick=function(){if(!hist.length||!confirm("History ke saare "+hist.length+" orders delete kar dein? Ye wapas nahi aayenge."))return;hist.forEach(function(o){gone.push(o.id)});hist=[];saveH();draw()};
 $("list").onclick=function(e){var Q="Ye order pehle print ho chuka hai. Dobara print karein?";
+  var cb=e.target.closest("[data-c]");if(cb){var cid=cb.getAttribute("data-c");if(confirm("Ye order band kar dein? Ye print nahi hoga aur list se hat jayega.")){orders=orders.filter(function(o){return o.id!==cid});queue=queue.filter(function(o){return o.id!==cid});hist=hist.filter(function(o){return o.id!==cid});gone.push(cid);saveH();draw()}return}
   var xb=e.target.closest("[data-x]");if(xb){var xid=xb.getAttribute("data-x");if(confirm("Ye order delete kar dein?")){hist=hist.filter(function(o){return o.id!==xid});gone.push(xid);saveH();draw()}return}
   var pb=e.target.closest("[data-p]");if(pb){var id=pb.getAttribute("data-p");if(done.indexOf(id)>=0&&!confirm(Q)){e.preventDefault();return}setTimeout(function(){printed(id);draw()},400);return}
   var b=e.target.closest("[data-i]");if(b){var o=find(b.getAttribute("data-i"));if(!o)return;if(done.indexOf(o.id)>=0&&!confirm(Q))return;queue.push(o);pump()}};
