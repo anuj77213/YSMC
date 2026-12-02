@@ -108,6 +108,11 @@ label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:12p
 .ok.big{background:#e2f6ea;border-color:#1c8a5a;font-size:16px;text-align:center;line-height:1.6}
 .ok{display:none;background:#e9f7ef;border:1px solid #b7e1c8;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.tk{width:72px;height:72px;display:block;margin:0 auto 6px}
+.tk circle{fill:none;stroke:#1c8a5a;stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151;animation:tkc .6s ease forwards}
+.tk path{fill:none;stroke:#1c8a5a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:tkc .4s .5s ease forwards}
+@keyframes tkc{to{stroke-dashoffset:0}}
+.sx{font-size:22px;font-weight:800;color:#1c8a5a}
 </style>
 </head>
 <body>
@@ -265,24 +270,35 @@ function ensureId(){
   if (!oid || s !== sig){oid = Date.now().toString(36).slice(-4).toUpperCase() + Math.random().toString(36).slice(2,4).toUpperCase(); sig = s}
   return oid;
 }
-var es = null, ackTimer = null;
-function ackOk(id){showOk("✅ <b>Order successfully place ho gaya!</b><br>Order #"+id+" · Table "+CAFE.table+"<br>Aapka order cafe ko mil gaya aur bill print ho gaya. Thoda intezaar karein 😊", true)}
+var es = null, ackTimer = null, actx = null;
+function unlock(){try{actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume()}catch(e){}}
+function chime(){
+  try{unlock(); var t = actx.currentTime; [659, 880, 1319].forEach(function(f, i){
+    var o = actx.createOscillator(), g = actx.createGain(); o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t + i*.14); g.gain.exponentialRampToValueAtTime(.35, t + i*.14 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i*.14 + .5);
+    o.connect(g); g.connect(actx.destination); o.start(t + i*.14); o.stop(t + i*.14 + .55)});
+    if (navigator.vibrate) navigator.vibrate([80,40,120])}catch(e){}
+}
+function tick(){return '<svg class="tk" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M14 27l9 9 16-18"/></svg>'}
+function okBig(id, extra){showOk(tick() + '<div class="sx">Successfully Order</div>Order #' + id + ' · Table ' + CAFE.table + (extra ? '<br>' + extra : ''), true)}
+function ackOk(id){okBig(id, "Aapka order cafe ko mil gaya aur bill print ho gaya. Thoda intezaar karein 😊")}
 function waitAck(id){
   if (es){es.close(); es = null} clearTimeout(ackTimer);
   try{
     es = new EventSource("https://ntfy.sh/"+CAFE.printTopic+"-ack/sse?since=10m");
     es.onmessage = function(e){try{var m = JSON.parse(e.data); if (m.event !== "message") return; var a = JSON.parse(m.message); if (a.id === id){ackOk(id); es.close(); es = null; clearTimeout(ackTimer)}}catch(x){}};
   }catch(x){}
-  ackTimer = setTimeout(function(){if (es){es.close(); es = null} showOk("Order #"+id+" cafe ko bhej diya gaya hai, par print ki confirmation abhi nahi mili. WhatsApp par bhi bhej dein ya counter par poochh lein.")}, 90000);
+  ackTimer = setTimeout(function(){if (es){es.close(); es = null} okBig(id, "Print ki confirmation abhi nahi mili. WhatsApp par bhi bhej dein ya counter par poochh lein.")}, 90000);
 }
 function showOk(msg, big){$("ok").className = "ok" + (big ? " big" : ""); $("ok").innerHTML = msg; $("ok").style.display = "block"; $("nw").style.display = "block"}
 function sendToCounter(){
+  unlock();
   var id = oid, t = totals(), L = [];
   items.forEach(function(i){var q = cart[i.id]; if (q) L.push(q+"|"+i.name+"|"+i.price)});
   var o = {id:oid, table:CAFE.table, name:$("nm").value.trim().slice(0,40), note:$("nt").value.trim().slice(0,200), items:L, total:t.s, ts:Date.now()};
   var bad = "⚠ Order counter tak nahi pahuncha. Kripya WhatsApp se zaroor bhejein.";
   showOk("Order #"+oid+" bhej rahe hain…");
-  try{fetch("https://ntfy.sh/"+CAFE.printTopic, {method:"POST", body:JSON.stringify(o), keepalive:true}).then(function(r){if (!r.ok) throw 0; showOk("✓ Order #"+id+" cafe ko bhej diya. Print confirm hone ka intezaar…<br>WhatsApp khule to wahan <b>Send</b> zaroor dabayein."); waitAck(id)}).catch(function(){showOk(bad)})}catch(e){showOk(bad)}
+  try{fetch("https://ntfy.sh/"+CAFE.printTopic, {method:"POST", body:JSON.stringify(o), keepalive:true}).then(function(r){if (!r.ok) throw 0; okBig(id, "Cafe ko order mil gaya. Print confirm hone ka intezaar…<br>WhatsApp khule to wahan <b>Send</b> zaroor dabayein."); chime(); waitAck(id)}).catch(function(){showOk(bad)})}catch(e){showOk(bad)}
 }
 function message(){
   var t = totals(), s = "*Naya Order*" + (oid ? " #" + oid : "") + "\nTable: " + (CAFE.table || "-") + "\nNaam: " + ($("nm").value || "-") + "\n\n";
