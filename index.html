@@ -113,6 +113,26 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .tk path{fill:none;stroke:#1c8a5a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:tkc .4s .5s ease forwards}
 @keyframes tkc{to{stroke-dashoffset:0}}
 .sx{font-size:22px;font-weight:800;color:#1c8a5a}
+.em{font-size:50px;text-shadow:0 4px 10px rgba(0,0,0,.18);box-shadow:inset 0 -10px 18px rgba(255,255,255,.25)}
+.hot{display:inline-block;background:#fff1d6;color:#c2410c;font-size:11px;font-weight:800;border-radius:99px;padding:2px 9px;margin-bottom:4px}
+.sec h3 span{margin-right:6px}
+.stp,.add{transition:transform .12s}.add:active{transform:scale(.92)}
+.stp{animation:pop .25s}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.tab{padding:9px 18px}.tab:first-child:not(.on){background:#fff1d6;border-color:#f5c98b;color:#9a3412;font-weight:700}
+.more{display:block;margin:16px auto 0;border:0;border-radius:99px;background:var(--ink);color:#fff;font-weight:800;padding:13px 24px}
+#toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:#1f1a14;color:#fff;font-weight:700;font-size:14px;padding:10px 18px;border-radius:99px;z-index:45;opacity:0;pointer-events:none;transition:.25s;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.sec{padding-top:0;overflow:visible}
+.sh{position:relative;margin:0 -16px 6px;padding:18px 16px 14px;border-radius:18px 18px 0 0;overflow:hidden}
+.sh h3{margin:0;font-size:30px;font-weight:400;line-height:1;letter-spacing:.03em;color:#1f1a14;padding-right:80px}
+.sh small{display:block;margin-top:5px;font-size:13px;font-weight:700;color:rgba(31,26,20,.65)}
+.sh i{position:absolute;right:14px;top:50%;transform:translateY(-50%) rotate(12deg);font-style:normal;font-size:60px;line-height:1}
+.sec .nt{margin-top:8px}
+.pr{font-weight:800;color:var(--pri)}
+.em{border-radius:20px;transform:rotate(-3deg)}
+.it:nth-child(odd) .em{transform:rotate(3deg)}
+.it:active{background:#fffaf2}
 </style>
 </head>
 <body>
@@ -122,14 +142,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <div class="w hw">
     <div class="ht"><div class="brand"><div><div class="bn" id="bn"></div><div class="bs" id="bs"></div></div></div><a class="call" id="tel" href="#" aria-label="Call">📞</a></div>
     <div class="hc"><small id="eye"></small><h1 class="hh">Baitho.<br><span>Order karo.</span><br>Maza lo.</h1></div>
-    <div class="hb"><p>Table chunein, dish ADD karein, order seedha cafe ko. Payment counter par ya UPI se.</p><a class="cta" href="#menu"><span>ORDER NOW</span><b>↗</b></a></div>
+    <div class="hb"><p>Dish ADD karein, order seedha cafe ko. Payment counter par ya UPI se.</p><a class="cta" href="#menu"><span>ORDER NOW</span><b>↗</b></a></div>
   </div>
 </header>
 
 <div class="mq" aria-hidden="true"><div class="mt" id="mt"></div></div>
 <div class="w">
-  <div class="tbar" id="menu"><b id="tl"></b><div class="tbs" id="tb2" role="group" aria-label="Table number"></div></div>
-  <h2 class="qh">Kya khaoge aaj?</h2>
+  <h2 class="qh" id="menu" style="scroll-margin-top:12px">Kya khaoge aaj?</h2>
   <div class="qk" id="qk"></div>
   <div class="sur" id="sur"></div>
   <div class="stick">
@@ -190,6 +209,7 @@ var CAFE = {
     ["Shakes","Freakshakes","🍹","","Blueberry Freakshake|195;Banana Freakshake|170;Chocolate Freakshake|195;Lotus Biscoff Freakshake|235;Mr. Oreo Freakshake|170;Mango Freakshake|195;Nutella Freakshake|220;Vanilla Freakshake|160"]
   ]   // [group tab, section, emoji, note, "Naam|price;Naam|price"]
 };
+CAFE.pop = ["Veggie Supreme Pizza","Cheese Momo","Mr. Oreo Waffle","Regular Cold Coffee","Peri-Peri Fries","Veg Maggie","Mr. Oreo Milkshake","Paneer Pizza","Cheese Ball","Veg Frankie"];  // 🔥 Popular tab: apne best-seller dishes ke naam yahan likhein
 /* ===== yahan se neeche badalne ki zarurat nahi ===== */
 function $(i){return document.getElementById(i)}
 function inr(n){return "₹"+n}
@@ -202,18 +222,23 @@ $("wa").href = "https://wa.me/" + CAFE.wa; $("tel").href = "tel:+" + CAFE.wa; $(
 $("ft").textContent = "© " + new Date().getFullYear() + " " + CAFE.name;
 function setTable(n){
   CAFE.table = String(n||"");
-  var h = Array.apply(null,Array(CAFE.tables)).map(function(_,i){var k = i+1; return '<button type="button" data-t="'+k+'" class="'+(CAFE.table==k?"on":"")+'" aria-pressed="'+(CAFE.table==k)+'">'+k+'</button>'}).join("");
-  $("tb2").innerHTML = h; $("tbs").innerHTML = h;
-  $("tl").textContent = CAFE.table ? "✓ Aap Table " + CAFE.table + " par hain" : "Pehle apna table number chunein";
+  $("tbs").innerHTML = Array.apply(null,Array(CAFE.tables)).map(function(_,i){var k = i+1; return '<button type="button" data-t="'+k+'" class="'+(CAFE.table==k?"on":"")+'" aria-pressed="'+(CAFE.table==k)+'">'+k+'</button>'}).join("");
 }
 setTable(CAFE.table);
 
 var items = [], SECS = [];
 CAFE.menu.forEach(function(m,mi){SECS.push({sec:m[1], ico:m[2], note:m[3]}); m[4].split(";").forEach(function(p){var a = p.split("|"); items.push({id:items.length, cat:m[0], sec:m[1], ico:m[2], si:mi, name:a[0], price:+a[1]})})});
-var cats = ["All"]; items.forEach(function(i){if (cats.indexOf(i.cat) < 0) cats.push(i.cat)});
+var cats = ["🔥 Popular","💰 Under ₹150","All"]; items.forEach(function(i){if (cats.indexOf(i.cat) < 0) cats.push(i.cat)});
 var TINT=[["#ffe9c7","#ffb86b"],["#ffdada","#ff9d9d"],["#e6f4cf","#a9d66f"],["#dbe9ff","#93bbff"],["#f4defe","#cf9bff"],["#fff0b8","#ffcf4a"]];
 function tint(i){var t=TINT[i%TINT.length];return "background:linear-gradient(145deg,"+t[0]+","+t[1]+")"}
-var cur = "All", cart = {}, oid = "", sig = "", sid = -1;
+var SW=[[/oreo|biscoff|lotus/i,"🍪"],[/mango/i,"🥭"],[/strawberry/i,"🍓"],[/blueberry|blackcurrant|berry/i,"🫐"],[/kiwi/i,"🥝"],[/banana/i,"🍌"],[/hazelnut/i,"🌰"],[/ice-cream|vanilla/i,"🍦"],[/red velvet/i,"❤️"],[/choco|brownie|nutella|kit-?k/i,"🍫"]];
+var SV=[[/mushroom/i,"🍄"],[/corn/i,"🌽"],[/cheese/i,"🧀"],[/kabbab/i,"🥬"],[/bullet/i,"🌶️"]];
+function ico(i){var L=/Shakes|Waffles|Coffee/.test(i.cat)?SW:i.sec==="Snacks"?SV:null; if (L) for (var k=0;k<L.length;k++) if (L[k][0].test(i.name)) return L[k][1]; return i.ico}
+function isPop(i){return CAFE.pop.indexOf(i.name) > -1}
+function show(i){if (cur==="All") return true; if (cur===cats[0]) return isPop(i); if (cur===cats[1]) return i.price<150 && !/add-on|upgrade/i.test(i.name); return i.cat===cur}
+var tt0 = null;
+function toast(n){var t = $("toast"); if (!t){t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t)} t.textContent = "✓ " + n + " add ho gaya"; t.classList.add("on"); clearTimeout(tt0); tt0 = setTimeout(function(){t.classList.remove("on")}, 1300); if (navigator.vibrate) navigator.vibrate(12)}
+var cur = "🔥 Popular", cart = {}, oid = "", sig = "", sid = -1;
 function ctl(id){
   var q = cart[id] || 0;
   return q ? '<div class="stp"><button data-id="'+id+'" data-d="-1" aria-label="Kam karein">−</button><span>'+q+'</span><button data-id="'+id+'" data-d="1" aria-label="Badhayein">+</button></div>'
@@ -222,12 +247,12 @@ function ctl(id){
 function tabs(){$("tabs").innerHTML = cats.map(function(c){return '<button class="tab'+(c===cur?' on':'')+'" data-cat="'+c+'">'+c+'</button>'}).join("")}
 function grid(){
   var t = $("q").value.trim().toLowerCase(), out = "";
-  var list = items.filter(function(i){return (cur==="All" || i.cat===cur) && (!t || (i.name+" "+i.sec).toLowerCase().indexOf(t) > -1)});
+  var list = items.filter(function(i){return t ? (i.name+" "+i.sec).toLowerCase().indexOf(t) > -1 : show(i)});
   SECS.forEach(function(s,si){
     var r = list.filter(function(i){return i.sec===s.sec}); if (!r.length) return;
-    out += '<section class="sec" id="sec'+si+'"><h3>'+s.sec+'</h3>'+(s.note?'<span class="nt">'+s.note+'</span>':'')+r.map(function(i){return '<div class="it"><div class="in"><div class="nm">'+i.name+'</div><div class="pr">'+inr(i.price)+'</div><div class="sn">'+i.sec+'</div></div><div class="im"><div class="em" style="'+tint(i.si)+'">'+i.ico+'</div><div class="ab">'+ctl(i.id)+'</div></div></div>'}).join("")+'</section>';
+    out += '<section class="sec" id="sec'+si+'"><div class="sh" style="'+tint(si)+'"><h3>'+s.sec+'</h3><small>'+r.length+(r.length===1?' dish':' dishes')+'</small><i>'+s.ico+'</i></div>'+(s.note?'<span class="nt">'+s.note+'</span>':'')+r.map(function(i){return '<div class="it"><div class="in">'+(isPop(i)?'<span class="hot">🔥 Popular</span>':'')+'<div class="nm">'+i.name+'</div><div class="pr">'+inr(i.price)+'</div><div class="sn">'+i.sec+'</div></div><div class="im"><div class="em" style="'+tint(i.si)+'">'+ico(i)+'</div><div class="ab">'+ctl(i.id)+'</div></div></div>'}).join("")+'</section>';
   });
-  $("grid").innerHTML = out || '<div class="empty">Koi dish nahi mili. Dusra naam try karein.</div>';
+  $("grid").innerHTML = (out || '<div class="empty">Koi dish nahi mili. Dusra naam try karein.</div>') + ((cur===cats[0] || cur===cats[1]) && !t ? '<button class="more" data-cat="All">📖 Poora menu dekho</button>' : '');
 }
 function totals(){var n = 0, s = 0; items.forEach(function(i){var q = cart[i.id] || 0; n += q; s += q*i.price}); return {n:n, s:s}}
 function panel(on){if (!on && sent) resetOrder(); $("sh").classList.toggle("on", on); document.body.classList.toggle("lock", on)}
@@ -241,7 +266,7 @@ function refresh(){
   var t = totals();
   if (t.n){var ob = $("open"); ob.classList.remove("bump"); void ob.offsetWidth; ob.classList.add("bump")}
   $("bar").classList.toggle("on", t.n > 0);
-  $("cnt").textContent = t.n + (t.n === 1 ? " item" : " items") + "  |  " + inr(t.s);
+  $("cnt").textContent = items.filter(function(i){return cart[i.id]}).slice(0,3).map(function(i){return ico(i)}).join("") + "  " + t.n + (t.n === 1 ? " item" : " items") + "  |  " + inr(t.s);
   $("sum").textContent = "View order →";
   $("tot0").textContent = inr(t.s); $("tot").textContent = inr(t.s); $("tot2").textContent = inr(t.s);
   $("lines").innerHTML = items.filter(function(i){return cart[i.id]}).map(function(i){
@@ -255,9 +280,9 @@ document.addEventListener("click", function(e){
   var g = e.target.closest("[data-go]");
   if (g){cur = "All"; $("q").value = ""; tabs(); grid(); var el = $("sec"+g.getAttribute("data-go")); if (el) el.scrollIntoView({behavior:"smooth", block:"start"}); return;}
   var b = e.target.closest("[data-id]");
-  if (b){hideOk(); var id = b.getAttribute("data-id"); cart[id] = Math.max(0,(cart[id]||0)+(+b.getAttribute("data-d"))); refresh(); return;}
+  if (b){hideOk(); var id = b.getAttribute("data-id"); cart[id] = Math.max(0,(cart[id]||0)+(+b.getAttribute("data-d"))); refresh(); if (+b.getAttribute("data-d") > 0) toast(items[id].name); return;}
   var tt = e.target.closest("[data-t]"); if (tt){setTable(tt.getAttribute("data-t")); return;}
-  var c = e.target.closest("[data-cat]"); if (c){cur = c.getAttribute("data-cat"); tabs(); grid(); window.scrollTo({top:$("tb2").getBoundingClientRect().bottom + window.scrollY, behavior:"smooth"})}
+  var c = e.target.closest("[data-cat]"); if (c){cur = c.getAttribute("data-cat"); tabs(); grid(); window.scrollTo({top:$("menu").getBoundingClientRect().top + window.scrollY - 8, behavior:"smooth"})}
 });
 $("q").addEventListener("input", grid);
 $("open").onclick = function(){panel(true)};
@@ -285,7 +310,7 @@ function chime(){
     if (navigator.vibrate) navigator.vibrate([80,40,120])}catch(e){}
 }
 function tick(){return '<svg class="tk" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M14 27l9 9 16-18"/></svg>'}
-function okBig(id, extra){showOk(tick() + '<div class="sx">Successfully Order</div>Order #' + id + ' · Table ' + CAFE.table + (extra ? '<br>' + extra : ''), true)}
+function okBig(id, extra){showOk(tick() + '<div class="sx">Successfully Order</div>Order #' + id + (CAFE.table ? ' · Table ' + CAFE.table : '') + (extra ? '<br>' + extra : ''), true)}
 function ackOk(id){okBig(id, "Aapka order cafe ko mil gaya aur bill print ho gaya. Thoda intezaar karein 😊")}
 function waitAck(id){
   if (es){es.close(); es = null} clearTimeout(ackTimer);
@@ -306,7 +331,7 @@ function sendToCounter(){
   try{fetch("https://ntfy.sh/"+CAFE.printTopic, {method:"POST", body:JSON.stringify(o), keepalive:true}).then(function(r){if (!r.ok) throw 0; sent = true; okBig(id, "Cafe ko order mil gaya. Print confirm hone ka intezaar…<br>WhatsApp khule to wahan <b>Send</b> zaroor dabayein."); chime(); waitAck(id)}).catch(function(){showOk(bad)})}catch(e){showOk(bad)}
 }
 function message(){
-  var t = totals(), s = "*Naya Order*" + (oid ? " #" + oid : "") + "\nTable: " + (CAFE.table || "-") + "\nNaam: " + ($("nm").value || "-") + "\n\n";
+  var t = totals(), s = "*Naya Order*" + (oid ? " #" + oid : "") + (CAFE.table ? "\nTable: " + CAFE.table : "") + "\nNaam: " + ($("nm").value || "-") + "\n\n";
   items.forEach(function(i){var q = cart[i.id]; if (q) s += q + " x " + i.name + " (" + i.sec + ") = " + inr(q*i.price) + "\n"});
   if ($("nt").value.trim()) s += "\nNote: " + $("nt").value.trim() + "\n";
   return s + "\n*Total: " + inr(t.s) + "*";
