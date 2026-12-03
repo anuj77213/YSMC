@@ -14,14 +14,17 @@ main{padding:20px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,m
 .bd{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;margin-left:6px;vertical-align:middle}
 .bd.n{background:#ffe8d6;color:#b9482a}.bd.d{background:#1c8a5a;color:#fff}
 .pbtn.dn{background:#fff;color:#1c8a5a;border:1px solid #1c8a5a}
+span.tb{display:inline-block;background:#2a1710;color:#fff;border-radius:10px;padding:2px 12px;margin-right:8px;font-size:22px}
 button.cl{position:absolute;top:10px;right:10px;width:32px;height:32px;padding:0;border-radius:50%;background:#fff;color:#7a6c5d;border:1px solid #f3e5cd;font-size:16px;line-height:1}button.cl:hover{background:#ffe8d6;color:#c0392b}
 .o{position:relative}.o h3{padding-right:38px}
 button.x{color:#c0392b;border-color:#f3c9c4}
+#zm input,#zm textarea{font:inherit;padding:10px;border:1px solid #f3e5cd;border-radius:10px;width:100%;box-sizing:border-box}
 #bill{display:none}
 @media print{body>*:not(#bill){display:none!important}#bill{display:block;box-sizing:border-box;width:48mm;padding:2mm 3mm;font:12px/1.35 monospace;color:#000;background:#fff}@page{size:auto;margin:0}.r{display:flex;justify-content:space-between;gap:6px}.c{text-align:center}hr{border:0;border-top:1px dashed #000}}
 </style></head><body>
-<header><h1>🧾 The Yuvi's Cafe – Counter</h1><div class="bar"><span id="st">Press Start</span><label><input type="checkbox" id="auto" checked> Auto print</label><label><input type="checkbox" id="rb"> RawBT (Android)</label><button id="go">Start</button><button class="g" id="pr">Connect printer</button><button class="g" id="hv">📁 History (0)</button><button class="g x" id="da" style="display:none">🗑 Sab delete</button><button class="g" id="test">Test print</button></div></header>
+<header><h1>🧾 The Yuvi's Cafe – Counter</h1><div class="bar"><span id="st">Press Start</span><label><input type="checkbox" id="auto" checked> Auto print</label><label><input type="checkbox" id="rb"> RawBT (Android)</label><button id="go">Start</button><button class="g" id="pr">Connect printer</button><button class="g" id="hv">📁 History (0)</button><button class="g x" id="da" style="display:none">🗑 Sab delete</button><button class="g" id="zs">🛵 Zomato/Swiggy</button><button class="g" id="test">Test print</button></div></header>
 <main id="list"><p class="n">Naye orders yahan dikhenge aur bill apne aap print hoga.</p></main>
+<div id="zm" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;align-items:center;justify-content:center;padding:16px"><div style="background:#fff;border-radius:18px;padding:18px;width:min(100%,380px);display:grid;gap:10px"><b style="font-size:18px">🛵 Rider order print</b><div style="display:flex;gap:10px"><button data-s="ZOMATO" style="flex:1;background:#e23744;border-radius:12px;padding:16px 0;font-size:18px">ZOMATO</button><button data-s="SWIGGY" style="flex:1;background:#fc8019;border-radius:12px;padding:16px 0;font-size:18px">SWIGGY</button></div><input id="zo" placeholder="Order ID (optional)"><textarea id="zi" rows="6" placeholder="Ek line mein ek item:&#10;2 Veg Maggie&#10;1 Cold Coffee"></textarea><div style="display:flex;gap:10px"><button id="zp" style="flex:1">🖨 Print</button><button class="g" id="zc">Cancel</button></div></div></div>
 <div id="bill"></div>
 <script>
 var TOPIC="chashni-5ccc24498293c2", NAME="The Yuvi's Cafe";
@@ -39,15 +42,30 @@ var acked=[];
 function ack(id){if(acked.indexOf(id)>=0||/^TEST/.test(id))return;acked.push(id);try{fetch("https://ntfy.sh/"+TOPIC+"-ack",{method:"POST",body:JSON.stringify({id:id,status:"printed",ts:Date.now()})}).catch(function(){})}catch(e){}}
 function printed(id){mark(id);ack(id);archive(id)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function zbill(o){
+  var h='<div class="c"><div style="font-size:30px;font-weight:900;border:2px solid #000;padding:4px 0">'+esc(o.src)+'</div>'+(o.oid?'<div style="font-size:18px;margin-top:4px">ID: <b>'+esc(o.oid)+'</b></div>':'')+'<div>'+new Date(o.ts).toLocaleString("en-IN")+'</div></div><hr>';
+  o.items.forEach(function(l){var a=String(l).split("|");h+='<div>'+esc(a[0])+' x '+esc(a[1])+'</div>'});
+  return h+'<hr><div class="c" style="font-weight:900;font-size:18px">'+esc(o.src)+' ORDER</div><br><br><br>';
+}
+function zraw(o){
+  var hr="-".repeat(32),T=["\x1ba\x01\x1bE\x01\x1d!\x33"+o.src+"\x1d!\x00\x1bE\x00"];
+  if(o.oid)T.push("\x1d!\x11ID: "+ascii(o.oid)+"\x1d!\x00");
+  T.push(ascii(new Date(o.ts).toLocaleString("en-IN")),"\x1ba\x00"+hr);
+  o.items.forEach(function(l){var a=String(l).split("|");T.push(ascii(a[0]+" x "+a[1]))});
+  T.push(hr,"\x1ba\x01\x1bE\x01"+o.src+" ORDER\x1bE\x00\x1ba\x00","","","","");
+  return new TextEncoder().encode("\x1b@"+T.join("\n")+"\n");
+}
 function bill(o){
-  var h='<div class="c"><b>'+esc(NAME.toUpperCase())+'</b><br>Order #'+esc(o.id)+'<br>'+new Date(o.ts).toLocaleString("en-IN")+'</div><hr><div>Table: <b>'+esc(o.table||"-")+'</b>'+(o.name?'<br>Name: '+esc(o.name):'')+'</div><hr>';
+  if(o.src)return zbill(o);
+  var h='<div class="c"><b>'+esc(NAME.toUpperCase())+'</b><br>Order #'+esc(o.id)+'<br>'+new Date(o.ts).toLocaleString("en-IN")+'</div><hr><div>'+(o.table?'<span style="font-size:24px;font-weight:900">Table: '+esc(o.table)+'</span>':'')+(o.name?(o.table?'<br>':'')+'Name: <b>'+esc(o.name)+'</b>':'')+'</div><hr>';
   o.items.forEach(function(l){var a=String(l).split("|");h+='<div class="r"><span>'+esc(a[0])+' x '+esc(a[1])+'</span><span>'+(a[0]*a[2]||0)+'</span></div>'});
   return h+'<hr><div class="r"><b>TOTAL</b><b>Rs '+esc(o.total)+'</b></div>'+(o.note?'<hr>Note: '+esc(o.note):'')+'<hr><div class="c">Thank you! Visit again</div><br><br><br>';
 }
 function ascii(s){return String(s).replace(/[\u00a0\u202f]/g," ").replace(/[^\x20-\x7E]/g,"?")}
 function wr(l,r){var w=32-r.length-1,n=ascii(l),out=[];while(n.length>w){out.push(n.slice(0,w));n=n.slice(w)}out.push(n+" ".repeat(Math.max(1,32-n.length-r.length))+r);return out.join("\n")}
 function rawData(o){
-  var hr="-".repeat(32),L=["\x1ba\x01\x1bE\x01"+NAME.toUpperCase()+"\x1bE\x00","Order #"+ascii(o.id),ascii(new Date(o.ts).toLocaleString("en-IN")),"\x1ba\x00"+hr,"Table: "+ascii(o.table||"-")+(o.name?"  Name: "+ascii(o.name):""),hr];
+  if(o.src)return zraw(o);
+  var hr="-".repeat(32),L=["\x1ba\x01\x1bE\x01"+NAME.toUpperCase()+"\x1bE\x00","Order #"+ascii(o.id),ascii(new Date(o.ts).toLocaleString("en-IN")),"\x1ba\x00"+hr,(o.table?"\x1d!\x11Table: "+ascii(o.table)+"\x1d!\x00\n":"")+(o.name?"Name: "+ascii(o.name):""),hr];
   o.items.forEach(function(l){var a=String(l).split("|");L.push(wr(a[0]+" x "+a[1],String(a[0]*a[2]||0)))});
   L.push(hr,"\x1bE\x01"+wr("TOTAL","Rs "+o.total)+"\x1bE\x00");
   if(o.note)L.push(hr,"Note: "+ascii(o.note));
@@ -68,7 +86,7 @@ function pump(){
 }
 function card(o){
   var d=done.indexOf(o.id)>=0,h=view==="hist";
-  return '<div class="o '+(d?'done':'new')+'">'+(h?'':'<button class="cl" data-c="'+esc(o.id)+'" aria-label="Close order" title="Order band karein">✕</button>')+'<h3>Table '+esc(o.table||"-")+' · #'+esc(o.id)+' <span class="bd '+(d?'d">✓ PRINT HO GAYA':'n">NAYA')+'</span></h3><div class="n">'+(h?new Date(o.ts).toLocaleString("en-IN"):new Date(o.ts).toLocaleTimeString("en-IN"))+(o.name?' · '+esc(o.name):'')+'</div><ul>'+o.items.map(function(l){var a=String(l).split("|");return '<li>'+esc(a[0])+' x '+esc(a[1])+'</li>'}).join("")+'</ul><b>₹'+esc(o.total)+'</b>'+(o.note?'<div class="n">Note: '+esc(o.note)+'</div>':'')+'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+($("rb").checked?'<a class="pbtn'+(d?' dn':'')+'" data-p="'+esc(o.id)+'" href="'+rbUrl(o)+'">🖨 '+(d?'Dobara print':'Print')+' (RawBT)</a>':'<button class="g" data-i="'+esc(o.id)+'">'+(d?'Dobara print':'Reprint')+'</button>')+(h?'<button class="g x" data-x="'+esc(o.id)+'">🗑 Delete</button>':'')+'</div></div>';
+  return '<div class="o '+(d?'done':'new')+'"'+(o.src?' style="border:3px solid '+(o.src==="ZOMATO"?"#e23744":"#fc8019")+'"':'')+'>'+(h?'':'<button class="cl" data-c="'+esc(o.id)+'" aria-label="Close order" title="Order band karein">✕</button>')+'<h3>'+(o.src?'<span class="tb" style="background:'+(o.src==="ZOMATO"?"#e23744":"#fc8019")+'">'+esc(o.src)+'</span>':'')+(o.table?'<span class="tb">Table '+esc(o.table)+'</span>':'')+'#'+esc(o.id)+' <span class="bd '+(d?'d">✓ PRINT HO GAYA':'n">NAYA')+'</span></h3><div class="n">'+(h?new Date(o.ts).toLocaleString("en-IN"):new Date(o.ts).toLocaleTimeString("en-IN"))+(o.name?' · '+esc(o.name):'')+'</div><ul>'+o.items.map(function(l){var a=String(l).split("|");return '<li>'+esc(a[0])+' x '+esc(a[1])+'</li>'}).join("")+'</ul>'+(o.src?'':'<b>₹'+esc(o.total)+'</b>')+(o.note?'<div class="n">Note: '+esc(o.note)+'</div>':'')+'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+($("rb").checked?'<a class="pbtn'+(d?' dn':'')+'" data-p="'+esc(o.id)+'" href="'+rbUrl(o)+'">🖨 '+(d?'Dobara print':'Print')+' (RawBT)</a>':'<button class="g" data-i="'+esc(o.id)+'">'+(d?'Dobara print':'Reprint')+'</button>')+(h?'<button class="g x" data-x="'+esc(o.id)+'">🗑 Delete</button>':'')+'</div></div>';
 }
 function draw(){
   var h=view==="hist",list=h?hist.slice().sort(function(a,b){return b.ts-a.ts}):orders;
@@ -96,6 +114,21 @@ $("auto").onchange=function(){if(this.checked){orders.slice().forEach(function(o
 if(navigator.serial){$("pr").onclick=function(){navigator.serial.requestPort().then(openPort).catch(function(){});};navigator.serial.addEventListener("disconnect",function(){port=null;$("pr").textContent="Connect printer"})}else{$("pr").style.display="none"}
 $("test").onclick=function(){var t={id:"TEST"+Date.now().toString(36).slice(-3).toUpperCase(),table:"1",name:"Test",note:"Test bill",items:["2|Veggie Pizza|210","1|Cold Coffee|115"],total:535,ts:Date.now()};if($("rb").checked)add(t,false);else{queue.push(t);pump()}};
 $("rb").onchange=draw;if(/Android/i.test(navigator.userAgent))$("rb").checked=true;
+var zsrc="";
+function zsel(s){zsrc=s;[].forEach.call(document.querySelectorAll("#zm [data-s]"),function(b){var on=b.getAttribute("data-s")===s;b.style.outline=on?"4px solid #1f1a14":"none";b.style.opacity=(on||!s)?1:.45})}
+$("zs").onclick=function(){zsel("");$("zo").value="";$("zi").value="";$("zm").style.display="flex"};
+$("zc").onclick=function(){$("zm").style.display="none"};
+$("zm").onclick=function(e){var b=e.target.closest("[data-s]");if(b){zsel(b.getAttribute("data-s"));return}if(e.target===this)this.style.display="none"};
+$("zp").onclick=function(){
+  if(!zsrc){alert("Pehle Zomato ya Swiggy chunein");return}
+  var items=[];$("zi").value.split("\n").forEach(function(r){r=r.trim();if(!r)return;var m=r.match(/^(\d+)\s*[xX×]\s*(.+)$/)||r.match(/^(\d+)\s+(.+)$/);items.push((m?m[1]:"1")+"|"+(m?m[2]:r)+"|0")});
+  if(!items.length){alert("Kam se kam ek item likhein");return}
+  var oid=$("zo").value.trim(),ts=Date.now().toString(36).slice(-4).toUpperCase(),id=(zsrc==="ZOMATO"?"Z":"S")+"-"+(oid||ts);
+  if(find(id))id+="-"+ts;
+  var o={id:id,src:zsrc,oid:oid,table:"",name:"",note:"",items:items,total:0,ts:Date.now()};
+  $("zm").style.display="none";view="live";orders.unshift(o);draw();
+  if(!$("rb").checked){queue.push(o);pump()}
+};
 $("hv").onclick=function(){view=view==="hist"?"live":"hist";draw()};
 $("da").onclick=function(){if(!hist.length||!confirm("History ke saare "+hist.length+" orders delete kar dein? Ye wapas nahi aayenge."))return;hist.forEach(function(o){gone.push(o.id)});hist=[];saveH();draw()};
 $("list").onclick=function(e){var Q="Ye order pehle print ho chuka hai. Dobara print karein?";
