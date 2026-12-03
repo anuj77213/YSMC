@@ -181,7 +181,7 @@ body.rm #rv{display:grid}body.rm #rs{display:flex}
 
 <div class="bar" id="bar"><button id="open"><span id="cnt"></span><span id="sum"></span></button></div>
 
-<div class="dr" id="dr"><div class="dp"><b style="font-size:20px">Menu</b><a href="#menu" data-dc>📖 Menu dekho</a><a id="dcall" href="#">📞 Call karein</a><a id="dwa" href="#" target="_blank" rel="noopener">💬 WhatsApp</a><button class="sw" id="dsw" type="button">🛵 Swiggy / Zomato Order</button><div id="dpw"><input id="dpi" type="password" placeholder="Staff password" autocomplete="off"><button id="dpu" type="button">Unlock</button></div><button id="dex" type="button" style="display:none">Rider mode band karein</button></div></div>
+<div class="dr" id="dr"><div class="dp"><b style="font-size:20px">Menu</b><a href="#menu" data-dc>📖 Menu dekho</a><a id="dcall" href="#">📞 Call karein</a><a id="dwa" href="#" target="_blank" rel="noopener">💬 WhatsApp</a><button class="sw" id="dsw" type="button">🛵 Swiggy / Zomato Order</button><div id="dpw"><input id="dpi" type="password" placeholder="Staff password" autocomplete="off"><button id="dpu" type="button">Unlock</button></div><button id="dex" type="button" style="display:none">Rider mode band karein</button><button id="dlk" type="button" style="display:none;font-size:13px">🔒 Is device par password wapas lagao</button></div></div>
 <div class="shd" id="sh" role="dialog" aria-modal="true" aria-label="Your order"><div class="pn">
   <button class="x" id="x" aria-label="Close">✕</button>
   <h2>Aapka order</h2>
@@ -369,13 +369,15 @@ $("cp").onclick = function(){
   try{navigator.clipboard.writeText(msg).then(ok, fb)}catch(e){fb()}
 };
 function pfUI(){[].forEach.call(document.querySelectorAll(".pf"), function(b){b.classList.toggle("on", b.getAttribute("data-pf") === platform)})}
-function drawer(on){$("dr").classList.toggle("on", on); if (on){$("dpw").style.display = "none"; $("dpi").value = ""; $("dsw").style.display = rm ? "none" : ""; $("dex").style.display = rm ? "" : "none"}}
+function drawer(on){$("dr").classList.toggle("on", on); if (on){$("dpw").style.display = "none"; $("dpi").value = ""; $("dsw").style.display = rm ? "none" : ""; $("dex").style.display = rm ? "" : "none"; $("dlk").style.display = trusted() ? "" : "none"}}
+function trusted(){try{return localStorage.getItem("staffOK") === CAFE.staffPass}catch(e){return false}}
 function riderMode(on){rm = on; document.body.classList.toggle("rm", on); $("rmb").style.display = on ? "flex" : "none"; resetOrder(); drawer(false)}
 $("mn").onclick = function(){drawer(true)};
 $("dcall").href = $("tel").href; $("dwa").href = $("wa").href;
 $("dr").onclick = function(e){if (e.target === this || e.target.closest("[data-dc]")) drawer(false)};
-$("dsw").onclick = function(){$("dpw").style.display = "grid"; $("dpi").focus()};
-$("dpu").onclick = function(){if ($("dpi").value === CAFE.staffPass) riderMode(true); else {alert("Galat password"); $("dpi").value = ""}};
+$("dsw").onclick = function(){if (trusted()) riderMode(true); else {$("dpw").style.display = "grid"; $("dpi").focus()}};
+$("dlk").onclick = function(){try{localStorage.removeItem("staffOK")}catch(e){} if (rm) riderMode(false); else drawer(false)};
+$("dpu").onclick = function(){if ($("dpi").value === CAFE.staffPass){try{localStorage.setItem("staffOK", CAFE.staffPass)}catch(e){} riderMode(true)} else {alert("Galat password"); $("dpi").value = ""}};
 $("dpi").onkeydown = function(e){if (e.key === "Enter") $("dpu").onclick()};
 $("dex").onclick = $("rmx").onclick = function(){riderMode(false)};
 $("rv").onclick = function(e){var b = e.target.closest("[data-pf]"); if (b){platform = b.getAttribute("data-pf"); pfUI()}};
