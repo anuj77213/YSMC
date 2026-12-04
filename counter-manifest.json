@@ -4,8 +4,8 @@
   "start_url": "./counter.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#2a1710",
-  "theme_color": "#2a1710",
+  "background_color": "#0e131b",
+  "theme_color": "#0e131b",
   "icons": [
     {
       "src": "counter-icon-192.png",
