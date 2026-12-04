@@ -249,14 +249,19 @@ function setTable(n){
 }
 setTable(CAFE.table);
 
-var items = [], SECS = [];
-CAFE.menu.forEach(function(m,mi){SECS.push({sec:m[1], ico:m[2], note:m[3]}); m[4].split(";").forEach(function(p){var a = p.split("|"); items.push({id:items.length, cat:m[0], sec:m[1], ico:m[2], si:mi, name:a[0], price:+a[1]})})});
-var cats = ["🔥 Popular","💰 Under ₹150","All"]; items.forEach(function(i){if (cats.indexOf(i.cat) < 0) cats.push(i.cat)});
+var items = [], SECS = [], cats = [], IMG = {}, SOLD = {};
+function buildMenu(menu){
+  items = []; SECS = [];
+  menu.forEach(function(m,mi){SECS.push({sec:m[1], ico:m[2], note:m[3]}); m[4].split(";").forEach(function(p){var a = p.split("|"); items.push({id:items.length, cat:m[0], sec:m[1], ico:m[2], si:mi, name:a[0], price:+a[1]})})});
+  cats = ["🔥 Popular","💰 Under ₹150","All"]; items.forEach(function(i){if (cats.indexOf(i.cat) < 0) cats.push(i.cat)});
+}
+buildMenu(CAFE.menu);
 var TINT=[["#ffe9c7","#ffb86b"],["#ffdada","#ff9d9d"],["#e6f4cf","#a9d66f"],["#dbe9ff","#93bbff"],["#f4defe","#cf9bff"],["#fff0b8","#ffcf4a"]];
 function tint(i){var t=TINT[i%TINT.length];return "background:linear-gradient(145deg,"+t[0]+","+t[1]+")"}
 var SW=[[/cranberry/i,"🍒"],[/watermelon/i,"🍉"],[/lagoon/i,"🌊"],[/lemon/i,"🍋"],[/mint/i,"🌿"],[/red-?bull/i,"⚡"],[/oreo|biscoff|lotus/i,"🍪"],[/mango/i,"🥭"],[/strawberry/i,"🍓"],[/blueberry|blackcurrant|berry/i,"🫐"],[/kiwi/i,"🥝"],[/banana/i,"🍌"],[/hazelnut/i,"🌰"],[/ice-cream|vanilla/i,"🍦"],[/red velvet/i,"❤️"],[/choco|brownie|nutella|kit-?k/i,"🍫"]];
 var SV=[[/mushroom/i,"🍄"],[/corn/i,"🌽"],[/cheese/i,"🧀"],[/kabbab/i,"🥬"],[/bullet/i,"🌶️"]];
 function ico(i){var L=/Shakes|Waffles|Coffee|Mocktail/.test(i.cat)?SW:i.sec==="Snacks"?SV:null; if (L) for (var k=0;k<L.length;k++) if (L[k][0].test(i.name)) return L[k][1]; return i.ico}
+function emHtml(i){return IMG[i.name] ? '<img src="'+IMG[i.name]+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">' : ico(i)}
 function isPop(i){return CAFE.pop.indexOf(i.name) > -1}
 function show(i){if (cur==="All") return true; if (cur===cats[0]) return isPop(i); if (cur===cats[1]) return i.price<150 && !/add-on|upgrade/i.test(i.name); return i.cat===cur}
 var tt0 = null;
@@ -264,6 +269,7 @@ function toast(n){var t = $("toast"); if (!t){t = document.createElement("div");
 var cur = "🔥 Popular", cart = {}, oid = "", sig = "", sid = -1;
 function ctl(id){
   var q = cart[id] || 0;
+  if (!q && SOLD[items[id].name]) return '<button class="add" disabled style="opacity:.5">Khatam</button>';
   return q ? '<div class="stp"><button data-id="'+id+'" data-d="-1" aria-label="Kam karein">−</button><span>'+q+'</span><button data-id="'+id+'" data-d="1" aria-label="Badhayein">+</button></div>'
            : '<button class="add" data-id="'+id+'" data-d="1">ADD</button>';
 }
@@ -273,7 +279,7 @@ function grid(){
   var list = items.filter(function(i){return t ? (i.name+" "+i.sec).toLowerCase().indexOf(t) > -1 : show(i)});
   SECS.forEach(function(s,si){
     var r = list.filter(function(i){return i.sec===s.sec}); if (!r.length) return;
-    out += '<section class="sec" id="sec'+si+'"><div class="sh" style="'+tint(si)+'"><h3>'+s.sec+'</h3><small>'+r.length+(r.length===1?' dish':' dishes')+'</small><i>'+s.ico+'</i></div>'+(s.note?'<span class="nt">'+s.note+'</span>':'')+r.map(function(i){return '<div class="it"><div class="in">'+(isPop(i)?'<span class="hot">🔥 Popular</span>':'')+'<div class="nm">'+i.name+'</div><div class="pr">'+inr(i.price)+'</div><div class="sn">'+i.sec+'</div></div><div class="im"><div class="em" style="'+tint(i.si)+'">'+ico(i)+'</div><div class="ab">'+ctl(i.id)+'</div></div></div>'}).join("")+'</section>';
+    out += '<section class="sec" id="sec'+si+'"><div class="sh" style="'+tint(si)+'"><h3>'+s.sec+'</h3><small>'+r.length+(r.length===1?' dish':' dishes')+'</small><i>'+s.ico+'</i></div>'+(s.note?'<span class="nt">'+s.note+'</span>':'')+r.map(function(i){return '<div class="it"><div class="in">'+(isPop(i)?'<span class="hot">🔥 Popular</span>':'')+'<div class="nm">'+i.name+'</div><div class="pr">'+inr(i.price)+'</div><div class="sn">'+i.sec+'</div></div><div class="im"><div class="em" style="'+tint(i.si)+'">'+emHtml(i)+'</div><div class="ab">'+ctl(i.id)+'</div></div></div>'}).join("")+'</section>';
   });
   $("grid").innerHTML = (out || '<div class="empty">Koi dish nahi mili. Dusra naam try karein.</div>') + ((cur===cats[0] || cur===cats[1]) && !t ? '<button class="more" data-cat="All">📖 Poora menu dekho</button>' : '');
 }
@@ -281,7 +287,7 @@ function totals(){var n = 0, s = 0; items.forEach(function(i){var q = cart[i.id]
 function panel(on){if (!on && sent) resetOrder(); $("sh").classList.toggle("on", on); document.body.classList.toggle("lock", on)}
 function hideOk(){$("ok").style.display = "none"; $("nw").style.display = "none"}
 function showSur(pick){
-  if (pick || sid < 0){var pool = items.filter(function(i){return !/add-on/i.test(i.name) && i.id !== sid}); sid = pool[Math.floor(Math.random()*pool.length)].id}
+  if (pick || sid < 0){var pool = items.filter(function(i){return !/add-on/i.test(i.name) && !SOLD[i.name] && i.id !== sid}); sid = pool[Math.floor(Math.random()*pool.length)].id}
   var i = items[sid];
   $("sur").innerHTML = '<div class="sd"><small>🎲 Kuch samajh nahi aa raha? Ye try karo</small><b>'+i.name+' · '+inr(i.price)+'</b></div>'+ctl(sid)+'<button class="ag" data-sur="1">Dusra dikhao</button>';
 }
@@ -382,8 +388,34 @@ $("dpi").onkeydown = function(e){if (e.key === "Enter") $("dpu").onclick()};
 $("dex").onclick = $("rmx").onclick = function(){riderMode(false)};
 $("rv").onclick = function(e){var b = e.target.closest("[data-pf]"); if (b){platform = b.getAttribute("data-pf"); pfUI()}};
 $("rs").onclick = function(){if (!platform){alert("Pehle ZOMATO ya SWIGGY chunein"); return} ensureId(); sendToCounter()};
-$("qk").innerHTML = SECS.map(function(s,i){return '<button data-go="'+i+'"><i style="'+tint(i)+'">'+s.ico+'</i><span>'+s.sec+'</span></button>'}).join("");
-tabs(); refresh();
+function qkDraw(){$("qk").innerHTML = SECS.map(function(s,i){return '<button data-go="'+i+'"><i style="'+tint(i)+'">'+s.ico+'</i><span>'+s.sec+'</span></button>'}).join("")}
+qkDraw(); tabs(); refresh();
+
+/* ===== menu.json se menu (counter se publish hota hai). Na mile to upar wala CAFE.menu chalega ===== */
+function cleanS(s){return String(s == null ? "" : s).replace(/[<>"]/g, "")}
+function okMenu(m){
+  if (!Array.isArray(m) || !m.length || m.length > 80) return null;
+  var out = [];
+  for (var k = 0; k < m.length; k++){
+    var e = m[k]; if (!Array.isArray(e) || e.length < 5) return null;
+    var its = String(e[4]).split(";").filter(Boolean); if (!its.length) continue;
+    for (var q = 0; q < its.length; q++){var a = its[q].split("|"); if (a.length < 2 || !(+a[1] >= 0)) return null}
+    out.push([cleanS(e[0]), cleanS(e[1]), cleanS(e[2]), cleanS(e[3]), its.map(cleanS).join(";")]);
+  }
+  return out.length ? out : null;
+}
+try{
+  fetch("menu.json?t=" + Date.now(), {cache:"no-store"}).then(function(r){if (!r.ok) throw 0; return r.json()}).then(function(d){
+    var m = okMenu(d && d.menu); if (!m) return;
+    var keep = {}; Object.keys(cart).forEach(function(id){if (cart[id] && items[id]) keep[items[id].name] = cart[id]});
+    IMG = {}; var im = d.images || {};
+    Object.keys(im).forEach(function(k){if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(im[k])) IMG[cleanS(k)] = im[k]});
+    SOLD = {}; (d.soldout || []).forEach(function(n){SOLD[cleanS(n)] = 1});
+    buildMenu(m); cart = {}; items.forEach(function(i){if (keep[i.name]) cart[i.id] = keep[i.name]});
+    sid = -1; if (cats.indexOf(cur) < 0) cur = cats[0];
+    qkDraw(); tabs(); refresh();
+  }).catch(function(){});
+}catch(e){}
 </script>
 </body>
 </html>
