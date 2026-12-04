@@ -58,7 +58,7 @@ function saveTok(){
     $("ght").value="";$("ghm").textContent="✓ Token sahi hai aur save ho gaya (…"+t.slice(-4)+")";$("ghr").style.display="";
   }).catch(function(){$("ghm").textContent="Internet nahi hai."});
 }
-var f=$("iex").parentNode;
+var f=$("mf");
 f.insertAdjacentHTML("beforeend",'<button id="ipub">🌐 Website par publish karo</button><button class="g" id="itk">🔑 GitHub Token</button><div id="ipst" class="n"></div>');
 document.body.insertAdjacentHTML("beforeend",'<div id="gh" style="display:none;position:fixed;inset:0;background:#fffaf1;z-index:60;overflow:auto"><div class="mh"><h2>🔑 GitHub Token</h2><button class="g" id="ghx">✕</button></div><div style="padding:16px;display:grid;gap:10px;max-width:480px"><p class="n">Fine-grained token paste karein (sirf YSMC repo, Contents: Read and write). Ye sirf is device ke browser mein save hota hai.</p><p class="n" style="color:#c0392b">⚠ Is token se repo ki files badli ja sakti hain. Sirf cafe ke counter device par rakhein.</p><input id="ght" type="password" autocomplete="off" placeholder="github_pat_…" style="font:inherit;padding:11px;border:1px solid #f3e5cd;border-radius:10px"><button id="ghs">Save</button><button class="g x" id="ghr" style="display:none">Token hatao</button><span id="ghm" class="n"></span></div></div>');
 $("ipub").onclick=publish;$("itk").onclick=openTok;
