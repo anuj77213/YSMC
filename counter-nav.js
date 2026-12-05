@@ -14,19 +14,18 @@ function ic(k){return '<svg viewBox="0 0 24 24" width="22" height="22" fill="non
 var N=[["home","Orders"],["bill","Naya Bill"],["items","Items"],["hist","History"],["web","Website"],["set","Settings"]];
 var css='header #nb,header #itb,header #hv,header a.gl{display:none!important}'
 +'#nv{position:fixed;z-index:45;display:flex}'
-+'#nv button{background:none;border:0;color:#8b97a8;font:inherit;font-weight:600;cursor:pointer;border-radius:14px;display:flex;align-items:center;gap:10px;padding:12px 14px;text-align:left;position:relative;box-shadow:none}'
++'#nv button{background:none;border:0;color:var(--nvtx);font:inherit;font-weight:600;cursor:pointer;border-radius:14px;display:flex;align-items:center;gap:10px;padding:12px 14px;text-align:left;position:relative;box-shadow:none}'
 +'#nv button .i{display:flex}'
-+'#nv button.on{background:rgba(255,138,31,.1);color:#ff8a1f;box-shadow:inset 0 0 0 1px rgba(255,138,31,.55)}'
-+'#nv button.pri{background:linear-gradient(135deg,#ff8a1f,#e8420b);color:#fff;box-shadow:0 8px 20px rgba(232,66,11,.4)}'
++'#nv button.on{background:rgba(255,138,31,.1);color:var(--or);box-shadow:inset 0 0 0 1px rgba(255,138,31,.55)}'
 +'#nv .bg{background:#ff8a1f;color:#fff;border-radius:99px;padding:0 7px;font-size:11px;line-height:17px;margin-left:auto}#nv .bg:empty{display:none}'
 +'#nv small{display:none}'
 +'#nvs{display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center}#nvs.on{display:flex}'
-+'#nvp{background:#161d29;color:#e9eef6;border:1px solid rgba(255,255,255,.09);width:min(100%,420px);box-sizing:border-box;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}'
++'#nvp{background:var(--sheet);color:var(--tx);border:1px solid var(--line);width:min(100%,420px);box-sizing:border-box;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}'
 +'#nvp button{box-sizing:border-box}#nvset{display:grid;gap:10px}#nvset label{display:flex;gap:8px;align-items:center}#nvm button{width:100%;text-align:left}'
-+'@media(min-width:900px){#nv{left:0;top:0;bottom:0;width:200px;flex-direction:column;padding:14px 10px;gap:4px;background:#0b1017;border-right:1px solid rgba(255,255,255,.08)}body{padding-left:200px}#nvm{display:none}#nv small{display:block;color:#e9eef6;font-weight:800;padding:4px 14px 14px;font-size:14px}#nvs{align-items:center}#nvp{border-radius:22px;padding-bottom:18px}#nv button.pri{margin-bottom:8px}}'
-+'@media(max-width:899px){#nv{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:66px;border-radius:24px;justify-content:space-around;align-items:center;padding:0 6px;background:rgba(22,29,41,.93);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.09);box-shadow:0 14px 34px rgba(0,0,0,.55)}'
++'@media(min-width:900px){#nv{left:0;top:0;bottom:0;width:200px;flex-direction:column;padding:14px 10px;gap:4px;background:var(--nvside);border-right:1px solid var(--line)}body{padding-left:200px}#nvm{display:none}#nv small{display:block;color:var(--tx);font-weight:800;padding:4px 14px 14px;font-size:14px}#nvs{align-items:center}#nvp{border-radius:22px;padding-bottom:18px}}'
++'@media(max-width:899px){#nv{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:66px;border-radius:24px;justify-content:space-around;align-items:center;padding:0 6px;background:var(--nvbg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:var(--nvsh)}'
 +'#nv button{flex:1;flex-direction:column;gap:3px;font-size:11px;padding:6px 2px;height:52px;margin:0 2px;justify-content:center;text-align:center;min-width:0}'
-+'#nv .dsk{display:none}#nv button.pri{flex:0 0 64px;height:60px;transform:translateY(-13px);border-radius:18px}'
++'#nv .dsk{display:none}'
 +'#nv .bg{position:absolute;top:3px;right:8px;margin:0}body{padding-bottom:104px}}'
 +'@media print{#nv,#nvs{display:none!important}}';
 var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
@@ -37,10 +36,12 @@ nv.innerHTML='<small>The Yuvi\'s Cafe</small>'+N.map(function(x){
 }).join("");
 document.body.appendChild(nv);
 var sh=document.createElement("div");sh.id="nvs";
-sh.innerHTML='<div id="nvp"><b>Settings</b><div id="nvm"><button type="button" class="g" data-n="web">🌐 Website kholo</button></div><div id="nvset"></div><button type="button" class="g" id="nvx">Band karein</button></div>';
+sh.innerHTML='<div id="nvp"><b>Settings</b><div id="thm"><span class="n">Theme</span><div class="seg"><button type="button" class="g" data-th="auto">Auto</button><button type="button" class="g" data-th="light">☀️ Light</button><button type="button" class="g" data-th="dark">🌙 Dark</button></div></div><div id="nvm"><button type="button" class="g" data-n="web">🌐 Website kholo</button></div><div id="nvset"></div><button type="button" class="g" id="nvx">Band karein</button></div>';
 document.body.appendChild(sh);
 [$("auto")&&$("auto").parentNode,$("rb")&&$("rb").parentNode,$("pr"),$("test")].forEach(function(e){if(e)$("nvset").appendChild(e)});
 if($("itk")){$("nvset").appendChild($("itk"));$("itk").addEventListener("click",function(){sh.classList.remove("on")})}
+function thMark(){var m=window.CTM||"dark";[].forEach.call(sh.querySelectorAll("[data-th]"),function(b){b.classList.toggle("on",b.getAttribute("data-th")===m)})}
+sh.addEventListener("click",function(e){var b=e.target.closest("[data-th]");if(b&&window.setCT){window.setCT(b.getAttribute("data-th"));thMark()}});
 function closeAll(){["mb","im","ifm","gh"].forEach(function(i){var e=$(i);if(e){e.classList.remove("on");if(i==="gh")e.style.display="none"}});sh.classList.remove("on")}
 function click(id){var b=$(id);if(b)b.click()}
 function mark(){
@@ -55,7 +56,7 @@ function go(n){
   else if(n==="items"){closeAll();click("itb")}
   else if(n==="hist"){closeAll();if(view!=="hist")click("hv")}
   else if(n==="web"){window.open(SITE,"_blank","noopener")}
-  else sh.classList.add("on");
+  else{thMark();sh.classList.add("on")}
   mark();
 }
 nv.onclick=function(e){var b=e.target.closest("[data-n]");if(b)go(b.getAttribute("data-n"))};
