@@ -32,9 +32,9 @@ button.x{color:#c0392b;border-color:#f3c9c4}
 a.gl{font-weight:700;border:1px solid #f3e5cd;border-radius:99px;padding:6px 14px;color:#e8590c;text-decoration:none;background:#fff}
 .rr{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-bottom:1px solid #f3e5cd;background:#fff}
 #bill{display:none}
-@media print{body>*:not(#bill){display:none!important}#bill{display:block;box-sizing:border-box;width:48mm;padding:2mm 3mm;font:12px/1.35 monospace;color:#000;background:#fff}@page{size:auto;margin:0}.r{display:flex;justify-content:space-between;gap:6px}.c{text-align:center}hr{border:0;border-top:1px dashed #000}}
-</style><link rel="stylesheet" href="counter-theme.css"></head><body>
-<header><h1>🧾 The Yuvi's Cafe – Counter</h1><div class="bar"><span id="st">Press Start</span><label><input type="checkbox" id="auto" checked> Auto print</label><label><input type="checkbox" id="rb"> RawBT (Android)</label><button id="go">Start</button><button class="g" id="pr">Connect printer</button><button id="nb">🧾 Naya Bill</button><button class="g" id="itb">📋 Items</button><a class="gl" href="https://anuj77213.github.io/YSMC/" target="_blank" rel="noopener">🌐 Website</a><button class="g" id="hv">📁 History (0)</button><button class="g x" id="da" style="display:none">🗑 Sab delete</button><button class="g" id="test">Test print</button></div></header>
+@media print{body>*:not(#bill){display:none!important}#bill{display:block;box-sizing:border-box;width:48mm;padding:2mm 3mm;font:12px/1.35 monospace;color:#000;background:#fff}@page{size:auto;margin:0}.r{display:flex;justify-content:space-between;gap:6px}.yb{font-size:11px;margin:0 -2mm}.it{display:grid;grid-template-columns:1fr 2.4ch 4.6ch 7ch;gap:0 3px}.it span+span{text-align:right;white-space:nowrap}.it span:first-child{overflow-wrap:anywhere}.c{text-align:center}hr{border:0;border-top:1px dashed #000}}
+</style><link rel="stylesheet" href="counter-theme.css"><script>(function(){var M={dark:"#0e131b",light:"#faf5ec"},mq=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;window.setCT=function(m,s){if(m!=="light"&&m!=="dark"&&m!=="auto")m="dark";if(!s){try{localStorage.setItem("cth",m)}catch(e){}}window.CTM=m;var r=m==="auto"?(mq&&mq.matches?"light":"dark"):m;document.documentElement.setAttribute("data-theme",r);var t=document.querySelector('meta[name="theme-color"]');if(t)t.content=M[r]};var v="dark";try{v=localStorage.getItem("cth")||"dark"}catch(e){}setCT(v,1);try{mq&&mq.addEventListener("change",function(){if(window.CTM==="auto")setCT("auto",1)})}catch(e){}})()</script></head><body>
+<header><h1>🧾 The Yuvi's Cafe – Counter</h1><div class="bar"><span id="st">Press Start</span><label><input type="checkbox" id="auto" checked> Auto print</label><label><input type="checkbox" id="rb"> RawBT (Android)</label><button id="go">Start</button><button class="g x" id="stp" style="display:none">⏹ Stop</button><button class="g" id="pr">Connect printer</button><button id="nb">🧾 Naya Bill</button><button class="g" id="itb">📋 Items</button><a class="gl" href="https://anuj77213.github.io/YSMC/" target="_blank" rel="noopener">🌐 Website</a><button class="g" id="hv">📁 History (0)</button><button class="g x" id="da" style="display:none">🗑 Delete</button><button class="g" id="test">Test print</button></div></header>
 <div class="hint">Naye orders yahan dikhenge aur <b>bill apne aap print hoga</b> 🖨️</div><div class="sech" id="sech">Live Orders</div>
 <main id="list"><p class="n">Abhi koi live order nahi.</p></main>
 <div id="mb"><div class="mh"><h2>🧾 Naya Bill (manual)</h2><button class="g" id="mx">✕ Band karein</button></div>
@@ -79,21 +79,38 @@ function zraw(o){
   T.push(hr,"\x1ba\x01\x1bE\x01"+o.src+" ORDER\x1bE\x00\x1ba\x00","","","","");
   return new TextEncoder().encode("\x1b@"+T.join("\n")+"\n");
 }
-function bill(o){
-  if(o.src)return zbill(o);
-  var h='<div class="c"><b>'+esc(NAME.toUpperCase())+'</b><br>'+(o.man?"Bill":"Order")+' #'+esc(o.id)+'<br>'+new Date(o.ts).toLocaleString("en-IN")+'</div><hr><div>'+(o.table?'<span style="font-size:24px;font-weight:900">Table: '+esc(o.table)+'</span>':'')+(o.name?(o.table?'<br>':'')+'Name: <b>'+esc(o.name)+'</b>':'')+'</div><hr>';
-  o.items.forEach(function(l){var a=String(l).split("|");h+='<div class="r"><span>'+esc(a[0])+' x '+esc(a[1])+'</span><span>'+(a[0]*a[2]||0)+'</span></div>'});
-  return h+'<hr>'+(o.disc?'<div class="r"><span>Discount</span><span>-'+esc(o.disc)+'</span></div>':'')+(o.tax?'<div class="r"><span>GST (incl.)</span><span>'+esc(o.tax)+'</span></div>':'')+'<div class="r"><b>TOTAL</b><b>Rs '+esc(o.total)+'</b></div>'+(o.pay?'<div>Paid by: '+esc(o.pay)+'</div>':'')+(o.note?'<hr>Note: '+esc(o.note):'')+'<hr><div class="c">Thank you! Visit again</div><br><br><br>';
-}
 function ascii(s){return String(s).replace(/[\u00a0\u202f]/g," ").replace(/[^\x20-\x7E]/g,"?")}
 function wr(l,r){var w=32-r.length-1,n=ascii(l),out=[];while(n.length>w){out.push(n.slice(0,w));n=n.slice(w)}out.push(n+" ".repeat(Math.max(1,32-n.length-r.length))+r);return out.join("\n")}
+var BILLNAME="The Yuvi Cafe",ADDR="The Yuvi Cafe Rameshwar Khandwa",PHONE="9575550051";
+function bd(ts){var d=new Date(ts),p=function(n){return String(n).padStart(2,"0")};return{d:p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2),t:p(d.getHours())+":"+p(d.getMinutes())}}
+function tno(t){t=String(t||"");return/^\d$/.test(t)?"0"+t:t}
+function money(x){return(Math.round((+x||0)*100)/100).toFixed(2)}
+function rate(x){return String(Math.round((+x||0)*100)/100)}
+function wrapw(s,w){var out=[],cur="";String(s).split(/\s+/).forEach(function(wd){while(wd.length>w){if(cur){out.push(cur);cur=""}out.push(wd.slice(0,w));wd=wd.slice(w)}if(!cur)cur=wd;else if((cur+" "+wd).length<=w)cur+=" "+wd;else{out.push(cur);cur=wd}});if(cur)out.push(cur);return out}
+function lr(l,r){l=ascii(l);r=ascii(r);return l+" ".repeat(Math.max(1,32-l.length-r.length))+r}
+function irow(a){var nm=wrapw(ascii(a[1]),12),rows=[nm[0].padEnd(12)+" "+String(a[0]).padStart(3)+" "+rate(a[2]).padStart(6)+" "+money(a[0]*a[2]).padStart(8)];nm.slice(1).forEach(function(x){rows.push(x)});return rows}
+function bill(o){
+  if(o.src)return zbill(o);
+  var b=bd(o.ts),R=function(l,r,s){return'<div class="r"'+(s?' style="'+s+'"':'')+'><span>'+l+'</span><span>'+r+'</span></div>'};
+  var h='<div class="yb"><div class="c"><div style="font-size:21px;font-weight:900;line-height:1.1">'+esc(BILLNAME)+'</div><div>'+esc(ADDR)+'</div><div style="font-size:14px;font-weight:700">Ph: '+esc(PHONE)+'</div></div><hr>'
+  +R('DATE : '+b.d,'TIME : '+b.t,'font-size:10px;white-space:nowrap')+R('TABLE NO. : '+esc(tno(o.table)),'USER : '+esc(String(o.name||"").slice(0,8)),'font-size:10px;white-space:nowrap')+'<div>Bill No : '+esc(o.id)+'</div><hr>'
+  +'<div class="it"><span>Item Name</span><span>Qty</span><span>Rate</span><span>Amount</span></div><hr>';
+  o.items.forEach(function(l){var a=String(l).split("|");h+='<div class="it"><span>'+esc(a[1])+'</span><span>'+esc(a[0])+'</span><span>'+esc(rate(a[2]))+'</span><span>'+money(a[0]*a[2])+'</span></div>'});
+  h+='<hr>'+(o.disc?R('Discount','-'+money(o.disc)):'')+(o.tax?R('GST (incl.)',money(o.tax)):'')+R('Total :',money(o.total),'font-size:16px;font-weight:900');
+  h+='<hr>'+(o.pay?'<div>Paid by: '+esc(o.pay)+'</div>':'')+(o.note?'<div>Note: '+esc(o.note)+'</div><hr>':'');
+  return h+'<div class="c">Thank you for visiting<br><b style="font-size:14px">'+esc(BILLNAME)+' &#9825;</b></div></div><br><br><br>';
+}
 function rawData(o){
   if(o.src)return zraw(o);
-  var hr="-".repeat(32),L=["\x1ba\x01\x1bE\x01"+NAME.toUpperCase()+"\x1bE\x00",(o.man?"Bill":"Order")+" #"+ascii(o.id),ascii(new Date(o.ts).toLocaleString("en-IN")),"\x1ba\x00"+hr,(o.table?"\x1d!\x11Table: "+ascii(o.table)+"\x1d!\x00\n":"")+(o.name?"Name: "+ascii(o.name):""),hr];
-  o.items.forEach(function(l){var a=String(l).split("|");L.push(wr(a[0]+" x "+a[1],String(a[0]*a[2]||0)))});
-  L.push(hr);if(o.disc)L.push(wr("Discount","-"+o.disc));if(o.tax)L.push(wr("GST (incl.)",String(o.tax)));L.push("\x1bE\x01"+wr("TOTAL","Rs "+o.total)+"\x1bE\x00");if(o.pay)L.push("Paid by: "+ascii(o.pay));
-  if(o.note)L.push(hr,"Note: "+ascii(o.note));
-  L.push(hr,"\x1ba\x01Thank you! Visit again\x1ba\x00","","","","");
+  var hr="-".repeat(32),b=bd(o.ts),L=["\x1ba\x01\x1bE\x01\x1d!\x11"+BILLNAME+"\x1d!\x00\x1bE\x00",ascii(ADDR),"Ph: "+PHONE,"\x1ba\x00"+hr,
+    lr("DATE : "+b.d,"TIME : "+b.t),lr("TABLE NO. : "+tno(o.table),"USER : "+String(o.name||"").slice(0,9)),"Bill No : "+ascii(o.id),hr,
+    "Item Name".padEnd(12)+" "+"Qty".padStart(3)+" "+"Rate".padStart(6)+" "+"Amount".padStart(8),hr];
+  o.items.forEach(function(l){irow(String(l).split("|")).forEach(function(r){L.push(r)})});
+  L.push(hr);if(o.disc)L.push(lr("Discount","-"+money(o.disc)));if(o.tax)L.push(lr("GST (incl.)",money(o.tax)));
+  L.push("\x1bE\x01\x1d!\x01"+lr("Total :",money(o.total))+"\x1d!\x00\x1bE\x00");
+  if(o.pay)L.push("Paid by: "+ascii(o.pay));
+  if(o.note){L.push(hr);wrapw(ascii("Note: "+o.note),32).forEach(function(r){L.push(r)})}
+  L.push(hr,"\x1ba\x01Thank you for visiting","\x1bE\x01"+BILLNAME+"\x1bE\x00\x1ba\x00","","","","");
   return new TextEncoder().encode("\x1b@"+L.join("\n")+"\n");
 }
 function rbUrl(o){return "intent:base64,"+btoa(String.fromCharCode.apply(null,rawData(o)))+"#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;"}
@@ -126,15 +143,18 @@ function add(o,fresh){
   orders.unshift(o);draw();
   if($("auto").checked){queue.push(o);pump()}if(fresh)beep();
 }
+var ES=null,WL=null;
 function connect(){
-  var es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=12h");
+  if(ES)ES.close();
+  var es=ES=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=12h");
   es.onopen=function(){$("st").textContent="● Connected, waiting for orders"};
   es.onerror=function(){$("st").textContent="Reconnecting…"};
   es.onmessage=function(e){try{var m=JSON.parse(e.data);if(m.event==="message"){var o=JSON.parse(m.message);if(m.time)o.ts=m.time*1000;add(o,true)}}catch(x){}};
 }
-function lock(){try{navigator.wakeLock.request("screen").catch(function(){})}catch(e){}}
+function lock(){try{navigator.wakeLock.request("screen").then(function(l){WL=l}).catch(function(){})}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(started&&!document.hidden)lock()});
-$("go").onclick=function(){this.style.display="none";started=true;beep();lock();connect();if(navigator.serial)navigator.serial.getPorts().then(function(ps){if(ps[0])openPort(ps[0]).catch(function(){})})};
+$("go").onclick=function(){this.style.display="none";$("stp").style.display="";started=true;beep();lock();connect();if(navigator.serial)navigator.serial.getPorts().then(function(ps){if(ps[0])openPort(ps[0]).catch(function(){})})};
+$("stp").onclick=function(){if(!confirm("Orders lena band kar dein? Nayi orders tab tak nahi aayengi jab tak Start na dabayein."))return;started=false;if(ES){ES.close();ES=null}try{if(WL){WL.release();WL=null}}catch(e){}this.style.display="none";$("go").style.display="";$("st").textContent="Band hai. Start dabayein"};
 $("auto").onchange=function(){if(this.checked){orders.slice().forEach(function(o){mark(o.id);archive(o.id)})}draw()};
 if(navigator.serial){$("pr").onclick=function(){navigator.serial.requestPort().then(openPort).catch(function(){});};navigator.serial.addEventListener("disconnect",function(){port=null;$("pr").textContent="Connect printer"})}else{$("pr").style.display="none"}
 $("test").onclick=function(){var t={id:"TEST"+Date.now().toString(36).slice(-3).toUpperCase(),table:"1",name:"Test",note:"Test bill",items:["2|Veggie Pizza|210","1|Cold Coffee|115"],total:535,ts:Date.now()};if($("rb").checked)add(t,false);else{queue.push(t);pump()}};
