@@ -144,6 +144,7 @@ button.call{background:none;padding:0;font:inherit;font-size:20px;cursor:pointer
 #rmb button{border:1px solid #fff;background:none;color:#fff;font:inherit;font-weight:700;border-radius:99px;padding:4px 14px}
 .pf{flex:1;border:0;color:#fff;font:inherit;font-weight:900;padding:14px 0;border-radius:12px;font-size:17px;opacity:.5}.pf.on{opacity:1;outline:3px solid var(--ink)}
 #rv{display:none;gap:10px;margin-top:10px}#rv input{font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;width:100%;box-sizing:border-box}
+#send{border:0;font:inherit;font-weight:800;cursor:pointer;text-align:left}
 #rs{display:none;border:0;font:inherit;font-weight:800;cursor:pointer;text-align:left}
 body.rm label[for=nm],body.rm #nm,body.rm #tlb,body.rm #tbs,body.rm .hint,body.rm #send,body.rm #cp{display:none!important}
 body.rm #rv{display:grid}body.rm #rs{display:flex}
@@ -191,11 +192,10 @@ body.rm #rv{display:grid}body.rm #rs{display:flex}
   <label for="nm">Aapka naam (optional)</label><input id="nm" placeholder="Naam likhein">
   <label id="tlb">Apna table number chunein</label><div class="tbs" id="tbs" role="group" aria-label="Table number"></div>
   <div id="rv"><label>Kaun sa order hai?</label><div style="display:flex;gap:10px"><button type="button" class="pf" data-pf="ZOMATO" style="background:#e23744">ZOMATO</button><button type="button" class="pf" data-pf="SWIGGY" style="background:#fc8019">SWIGGY</button></div><input id="ro" placeholder="Order ID (optional)" autocomplete="off"></div>
-  <p class="hint">Order cafe ke WhatsApp par jayega aur counter par bill bhi print hoga. Payment counter par ya UPI se.</p>
-  <a class="go" id="send" href="#" target="_blank" rel="noopener"><span>Send order on WhatsApp</span><span id="tot2"></span></a>
+  <p class="hint">Order seedha cafe ke counter par jayega aur bill print hoga. Payment counter par ya UPI se.</p>
+  <button class="go" id="send" type="button"><span>Order bhejo &amp; print karo</span><span id="tot2"></span></button>
   <button class="go" id="rs" type="button"><span>Counter par bhejo &amp; print karo</span><span>🖨</span></button>
   <div class="ok" id="ok" role="status"></div>
-  <button class="cp" id="cp" type="button">WhatsApp na khule to message copy karein</button>
   <button class="cp" id="nw" type="button" style="display:none">Naya order shuru karein</button>
 </div></div>
 
@@ -324,10 +324,10 @@ function ensureId(){
   if (!oid || s !== sig){oid = Date.now().toString(36).slice(-4).toUpperCase() + Math.random().toString(36).slice(2,4).toUpperCase(); sig = s}
   return oid;
 }
-var rm = false, platform = "", es = null, ackTimer = null, actx = null, sent = false, cpTxt = $("cp").textContent;
+var rm = false, platform = "", es = null, ackTimer = null, actx = null, sent = false;
 function resetOrder(){
   sent = false; if (es){es.close(); es = null} clearTimeout(ackTimer);
-  cart = {}; oid = ""; sig = ""; $("nm").value = ""; $("nt").value = ""; $("cp").textContent = cpTxt; platform = ""; $("ro").value = ""; pfUI();
+  cart = {}; oid = ""; sig = ""; $("nm").value = ""; $("nt").value = ""; platform = ""; $("ro").value = ""; pfUI();
   hideOk(); refresh(); window.scrollTo({top:0, behavior:"smooth"});
 }
 function unlock(){try{actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume()}catch(e){}}
@@ -347,7 +347,7 @@ function waitAck(id){
     es = new EventSource("https://ntfy.sh/"+CAFE.printTopic+"-ack/sse?since=10m");
     es.onmessage = function(e){try{var m = JSON.parse(e.data); if (m.event !== "message") return; var a = JSON.parse(m.message); if (a.id === id){ackOk(id); es.close(); es = null; clearTimeout(ackTimer)}}catch(x){}};
   }catch(x){}
-  ackTimer = setTimeout(function(){if (es){es.close(); es = null} okBig(id, "Print ki confirmation abhi nahi mili. WhatsApp par bhi bhej dein ya counter par poochh lein.")}, 90000);
+  ackTimer = setTimeout(function(){if (es){es.close(); es = null} okBig(id, "Print ki confirmation abhi nahi mili. Counter par poochh lein.")}, 90000);
 }
 function showOk(msg, big){$("ok").className = "ok" + (big ? " big" : ""); $("ok").innerHTML = msg; $("ok").style.display = "block"; $("nw").style.display = "block"}
 function sendToCounter(){
@@ -356,9 +356,9 @@ function sendToCounter(){
   items.forEach(function(i){var q = cart[i.id]; if (q) L.push(q+"|"+i.name+"|"+i.price)});
   var o = {id:oid, table:rm ? "" : CAFE.table, name:rm ? "" : $("nm").value.trim().slice(0,40), note:$("nt").value.trim().slice(0,200), items:L, total:t.s, ts:Date.now()};
   if (rm){o.src = platform; o.oid = $("ro").value.trim().slice(0,30); o.total = 0}
-  var bad = "⚠ Order counter tak nahi pahuncha. Kripya WhatsApp se zaroor bhejein.";
+  var bad = "⚠ Order counter tak nahi pahuncha. Internet check karke dobara try karein, ya counter par bata dein.";
   showOk("Order #"+oid+" bhej rahe hain…");
-  try{fetch("https://ntfy.sh/"+CAFE.printTopic, {method:"POST", body:JSON.stringify(o), keepalive:true}).then(function(r){if (!r.ok) throw 0; sent = true; okBig(id, rm ? "Counter par " + platform + " ka bill print hoga." : "Cafe ko order mil gaya. Print confirm hone ka intezaar…<br>WhatsApp khule to wahan <b>Send</b> zaroor dabayein."); chime(); waitAck(id)}).catch(function(){showOk(bad)})}catch(e){showOk(bad)}
+  try{fetch("https://ntfy.sh/"+CAFE.printTopic, {method:"POST", body:JSON.stringify(o), keepalive:true}).then(function(r){if (!r.ok) throw 0; sent = true; okBig(id, rm ? "Counter par " + platform + " ka bill print hoga." : "Cafe ko order mil gaya. Print confirm hone ka intezaar…"); chime(); waitAck(id)}).catch(function(){showOk(bad)})}catch(e){showOk(bad)}
 }
 function message(){
   var t = totals(), s = "*Naya Order*" + (oid ? " #" + oid : "") + (CAFE.table ? "\nTable: " + CAFE.table : "") + "\nNaam: " + ($("nm").value || "-") + "\n\n";
@@ -366,14 +366,7 @@ function message(){
   if ($("nt").value.trim()) s += "\nNote: " + $("nt").value.trim() + "\n";
   return s + "\n*Total: " + inr(t.s) + "*";
 }
-$("send").onclick = function(e){if (!CAFE.table){e.preventDefault(); alert("Pehle apna table number chunein (1 se "+CAFE.tables+")"); return;} ensureId(); sendToCounter(); this.href = "https://wa.me/" + CAFE.wa + "?text=" + encodeURIComponent(message())};
-$("cp").onclick = function(){
-  if (!CAFE.table){alert("Pehle apna table number chunein (1 se "+CAFE.tables+")"); return;}
-  ensureId(); sendToCounter();
-  var msg = message(), b = this, ok = function(){b.textContent = "Copy ho gaya. WhatsApp mein paste karein"};
-  function fb(){var a = document.createElement("textarea"); a.value = msg; document.body.appendChild(a); a.select(); try{document.execCommand("copy"); ok()}catch(e){} document.body.removeChild(a)}
-  try{navigator.clipboard.writeText(msg).then(ok, fb)}catch(e){fb()}
-};
+$("send").onclick = function(){if (!CAFE.table){alert("Pehle apna table number chunein (1 se "+CAFE.tables+")"); return;} ensureId(); sendToCounter()};
 function pfUI(){[].forEach.call(document.querySelectorAll(".pf"), function(b){b.classList.toggle("on", b.getAttribute("data-pf") === platform)})}
 function drawer(on){$("dr").classList.toggle("on", on); if (on){$("dpw").style.display = "none"; $("dpi").value = ""; $("dsw").style.display = rm ? "none" : ""; $("dex").style.display = rm ? "" : "none"; $("dlk").style.display = trusted() ? "" : "none"}}
 function trusted(){try{return localStorage.getItem("staffOK") === CAFE.staffPass}catch(e){return false}}
