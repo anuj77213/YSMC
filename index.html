@@ -190,6 +190,7 @@ body.rm #rv{display:grid}body.rm #rs{display:flex}
   <div class="box bill"><div><span>Item total</span><span id="tot0"></span></div><div class="t"><span>To pay</span><span id="tot"></span></div></div>
   <label for="nt">Cooking instructions (optional)</label><textarea id="nt" rows="2" placeholder="Jaise: teekha kam, extra chutney"></textarea>
   <label for="nm">Aapka naam (optional)</label><input id="nm" placeholder="Naam likhein">
+  <label for="ph">Mobile number (optional)</label><input id="ph" type="tel" inputmode="numeric" maxlength="16" autocomplete="tel-national" placeholder="10 digit mobile number">
   <label id="tlb">Apna table number chunein</label><div class="tbs" id="tbs" role="group" aria-label="Table number"></div>
   <div id="rv"><label>Kaun sa order hai?</label><div style="display:flex;gap:10px"><button type="button" class="pf" data-pf="ZOMATO" style="background:#e23744">ZOMATO</button><button type="button" class="pf" data-pf="SWIGGY" style="background:#fc8019">SWIGGY</button></div><input id="ro" placeholder="Order ID (optional)" autocomplete="off"></div>
   <p class="hint">Order seedha cafe ke counter par jayega aur bill print hoga. Payment counter par ya UPI se.</p>
@@ -320,14 +321,14 @@ $("sh").addEventListener("click", function(e){if (e.target === this) panel(false
 document.addEventListener("keydown", function(e){if (e.key === "Escape") panel(false)});
 $("nw").onclick = function(){resetOrder(); panel(false)};
 function ensureId(){
-  var s = JSON.stringify([cart, CAFE.table, $("nm").value, $("nt").value]);
+  var s = JSON.stringify([cart, CAFE.table, $("nm").value, $("ph").value, $("nt").value]);
   if (!oid || s !== sig){oid = Date.now().toString(36).slice(-4).toUpperCase() + Math.random().toString(36).slice(2,4).toUpperCase(); sig = s}
   return oid;
 }
 var rm = false, platform = "", es = null, ackTimer = null, actx = null, sent = false;
 function resetOrder(){
   sent = false; if (es){es.close(); es = null} clearTimeout(ackTimer);
-  cart = {}; oid = ""; sig = ""; $("nm").value = ""; $("nt").value = ""; platform = ""; $("ro").value = ""; pfUI();
+  cart = {}; oid = ""; sig = ""; $("nm").value = ""; $("ph").value = ""; $("nt").value = ""; platform = ""; $("ro").value = ""; pfUI();
   hideOk(); refresh(); window.scrollTo({top:0, behavior:"smooth"});
 }
 function unlock(){try{actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume()}catch(e){}}
@@ -354,7 +355,7 @@ function sendToCounter(){
   unlock();
   var id = oid, t = totals(), L = [];
   items.forEach(function(i){var q = cart[i.id]; if (q) L.push(q+"|"+i.name+"|"+i.price)});
-  var o = {id:oid, table:rm ? "" : CAFE.table, name:rm ? "" : $("nm").value.trim().slice(0,40), note:$("nt").value.trim().slice(0,200), items:L, total:t.s, ts:Date.now()};
+  var o = {id:oid, table:rm ? "" : CAFE.table, name:rm ? "" : $("nm").value.trim().slice(0,40), ph:rm ? "" : $("ph").value.replace(/\D/g,"").slice(-10), note:$("nt").value.trim().slice(0,200), items:L, total:t.s, ts:Date.now()};
   if (rm){o.src = platform; o.oid = $("ro").value.trim().slice(0,30); o.total = 0}
   var bad = "⚠ Order counter tak nahi pahuncha. Internet check karke dobara try karein, ya counter par bata dein.";
   showOk("Order #"+oid+" bhej rahe hain…");
@@ -366,7 +367,7 @@ function message(){
   if ($("nt").value.trim()) s += "\nNote: " + $("nt").value.trim() + "\n";
   return s + "\n*Total: " + inr(t.s) + "*";
 }
-$("send").onclick = function(){if (!CAFE.table){alert("Pehle apna table number chunein (1 se "+CAFE.tables+")"); return;} ensureId(); sendToCounter()};
+$("send").onclick = function(){if (!rm && $("ph").value.trim() && $("ph").value.replace(/\D/g,"").slice(-10).length !== 10){alert("Mobile number 10 digit ka hona chahiye."); return;} if (!CAFE.table){alert("Pehle apna table number chunein (1 se "+CAFE.tables+")"); return;} ensureId(); sendToCounter()};
 function pfUI(){[].forEach.call(document.querySelectorAll(".pf"), function(b){b.classList.toggle("on", b.getAttribute("data-pf") === platform)})}
 function drawer(on){$("dr").classList.toggle("on", on); if (on){$("dpw").style.display = "none"; $("dpi").value = ""; $("dsw").style.display = rm ? "none" : ""; $("dex").style.display = rm ? "" : "none"; $("dlk").style.display = trusted() ? "" : "none"}}
 function trusted(){try{return localStorage.getItem("staffOK") === CAFE.staffPass}catch(e){return false}}
