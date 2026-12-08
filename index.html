@@ -310,7 +310,7 @@ function refresh(){
   $("sum").textContent = "View order →";
   $("tot0").textContent = inr(t.s); $("tot").textContent = inr(t.s); $("tot2").textContent = inr(t.s);
   $("lines").innerHTML = items.filter(function(i){return cart[i.id]}).map(function(i){
-    return '<div class="ln"><div class="l"><b>'+i.name+'</b><br><small>'+inr(i.price)+' each</small></div>'+ctl(i.id)+'<b>'+inr(cart[i.id]*i.price)+'</b></div>';
+    return '<div class="ln"><div class="l"><b>'+i.name+'</b></div>'+ctl(i.id)+'<b>'+inr(i.price)+'</b></div>';
   }).join("");
   grid(); showSur(false);
   if (!t.n) panel(false);
