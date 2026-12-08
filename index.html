@@ -148,7 +148,12 @@ button.call{background:none;padding:0;font:inherit;font-size:20px;cursor:pointer
 #rs{display:none;border:0;font:inherit;font-weight:800;cursor:pointer;text-align:left}
 body.rm label[for=nm],body.rm #nm,body.rm #tlb,body.rm #tbs,body.rm .hint,body.rm #send,body.rm #cp{display:none!important}
 body.rm #rv{display:grid}body.rm #rs{display:flex}
+.qrtb{display:none}
+html.qr .qrtb{display:block;margin:14px 0 4px;padding:13px 16px;border-radius:16px;background:#fff1d6;border:1px solid #f3d29c;color:#7a3b12;font-size:15px}
+html.qr .qrtb b{font-weight:800}
+html.qr label[for="nm"],html.qr #nm,html.qr label[for="ph"],html.qr #ph,html.qr #tlb,html.qr #tbs{display:none!important}
 </style>
+<script src="cafe-qr.js"></script>
 </head>
 <body>
 <div id="rmb"><span>🛵 RIDER MODE · Swiggy / Zomato</span><button id="rmx" type="button">Band karein</button></div>
@@ -191,7 +196,7 @@ body.rm #rv{display:grid}body.rm #rs{display:flex}
   <label for="nt">Cooking instructions (optional)</label><textarea id="nt" rows="2" placeholder="Jaise: teekha kam, extra chutney"></textarea>
   <label for="nm">Aapka naam (optional)</label><input id="nm" placeholder="Naam likhein">
   <label for="ph">Mobile number (optional)</label><input id="ph" type="tel" inputmode="numeric" maxlength="16" autocomplete="tel-national" placeholder="10 digit mobile number">
-  <label id="tlb">Apna table number chunein</label><div class="tbs" id="tbs" role="group" aria-label="Table number"></div>
+  <div id="qrtb" class="qrtb"></div><label id="tlb">Apna table number chunein</label><div class="tbs" id="tbs" role="group" aria-label="Table number"></div>
   <div id="rv"><label>Kaun sa order hai?</label><div style="display:flex;gap:10px"><button type="button" class="pf" data-pf="ZOMATO" style="background:#e23744">ZOMATO</button><button type="button" class="pf" data-pf="SWIGGY" style="background:#fc8019">SWIGGY</button></div><input id="ro" placeholder="Order ID (optional)" autocomplete="off"></div>
   <p class="hint">Order seedha cafe ke counter par jayega aur bill print hoga. Payment counter par ya UPI se.</p>
   <button class="go" id="send" type="button"><span>Order bhejo &amp; print karo</span><span id="tot2"></span></button>
@@ -205,7 +210,7 @@ body.rm #rv{display:grid}body.rm #rs{display:flex}
 var CAFE = {
   name: "The Yuvi's Cafe", place: "Rameshwar Nagar, Khandwa",
   eyebrow: "Waffle · Pizza · Shakes",
-  address: "Rameshwar Nagar, Khandwa, Madhya Pradesh", phone: "7354103448", wa: "917354103448", table: "", tables: 7, printTopic: "chashni-5ccc24498293c2",
+  address: "Rameshwar Nagar, Khandwa, Madhya Pradesh", phone: "7354103448", wa: "917354103448", table: "", tables: 4, printTopic: "chashni-5ccc24498293c2",
   menu: [
     ["Coffee & Cold Brew","Coffee","☕","","Hot Coffee|30;Coffee Latte|50;Americano|70;Cappuccino|70;Hazelnut Coffee|70;Hot Chocolate|70"],
     ["Coffee & Cold Brew","Cold Brew","🧊","Extra thick +₹20","Regular Cold Coffee|90;CC with Choco-Chips|100;CC with Ice-Cream|120;CC with Hazelnut|130;CC with Brownie|140;Extra Thick (add-on)|20"],
@@ -238,6 +243,11 @@ CAFE.staffPass = "yuvi123";  // 🛵 Swiggy/Zomato staff password: ise apna rakh
 function $(i){return document.getElementById(i)}
 function inr(n){return "₹"+n}
 var m = location.hash.match(/^#table-(\d+)$/); if (m && +m[1] >= 1 && +m[1] <= CAFE.tables) CAFE.table = m[1];
+var __qp = new URLSearchParams(location.search), __qt = +__qp.get("t"), __qk = __qp.get("k");
+var __viaQR = (__qt >= 1 && __qt <= CAFE.tables);
+if (__viaQR) { CAFE.table = String(__qt); document.documentElement.classList.add("qr"); document.getElementById("qrtb").innerHTML = "📍 Aapka table: <b>Table " + __qt + "</b>"; }
+try{if (__qk) sessionStorage.setItem("yc_qk", __qk.slice(0,40))}catch(e){}
+function qkey(){try{return sessionStorage.getItem("yc_qk")||""}catch(e){return ""}}
 document.title = CAFE.name + " – Order Online";
 $("bn").textContent = CAFE.name; $("bs").textContent = CAFE.place; $("eye").textContent = CAFE.eyebrow;
 $("addr").textContent = CAFE.address;
@@ -359,7 +369,10 @@ function sendToCounter(){
   if (rm){o.src = platform; o.oid = $("ro").value.trim().slice(0,30); o.total = 0}
   var bad = "⚠ Order counter tak nahi pahuncha. Internet check karke dobara try karein, ya counter par bata dein.";
   showOk("Order #"+oid+" bhej rahe hain…");
+  var post = function(){
   try{fetch("https://ntfy.sh/"+CAFE.printTopic, {method:"POST", body:JSON.stringify(o), keepalive:true}).then(function(r){if (!r.ok) throw 0; sent = true; okBig(id, rm ? "Counter par " + platform + " ka bill print hoga." : "Cafe ko order mil gaya. Print confirm hone ka intezaar…"); chime(); waitAck(id)}).catch(function(){showOk(bad)})}catch(e){showOk(bad)}
+  };
+  if (rm || !qkey()) post(); else CQ.sign(qkey(), CQ.msg(o)).then(function(s){if (s) o.q = s; post()});
 }
 function message(){
   var t = totals(), s = "*Naya Order*" + (oid ? " #" + oid : "") + (CAFE.table ? "\nTable: " + CAFE.table : "") + "\nNaam: " + ($("nm").value || "-") + "\n\n";
