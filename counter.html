@@ -33,7 +33,8 @@ a.gl{font-weight:700;border:1px solid #f3e5cd;border-radius:99px;padding:6px 14p
 .rr{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-bottom:1px solid #f3e5cd;background:#fff}
 #bill{display:none}
 @media print{body>*:not(#bill){display:none!important}#bill{display:block;box-sizing:border-box;width:48mm;padding:2mm 3mm;font:12px/1.35 monospace;color:#000;background:#fff}@page{size:auto;margin:0}.r{display:flex;justify-content:space-between;gap:6px}.yb{font-size:11px;margin:0 -2mm}.it{display:grid;grid-template-columns:1fr 2.4ch 4.6ch 7ch;gap:0 3px}.it span+span{text-align:right;white-space:nowrap}.it span:first-child{overflow-wrap:anywhere}.c{text-align:center}hr{border:0;border-top:1px dashed #000}}
-</style><link rel="stylesheet" href="counter-theme.css"><script>(function(){var M={dark:"#0e131b",light:"#faf5ec"},mq=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;window.setCT=function(m,s){if(m!=="light"&&m!=="dark"&&m!=="auto")m="dark";if(!s){try{localStorage.setItem("cth",m)}catch(e){}}window.CTM=m;var r=m==="auto"?(mq&&mq.matches?"light":"dark"):m;document.documentElement.setAttribute("data-theme",r);var t=document.querySelector('meta[name="theme-color"]');if(t)t.content=M[r]};var v="dark";try{v=localStorage.getItem("cth")||"dark"}catch(e){}setCT(v,1);try{mq&&mq.addEventListener("change",function(){if(window.CTM==="auto")setCT("auto",1)})}catch(e){}})()</script></head><body>
+</style><link rel="stylesheet" href="counter-theme.css"><script>(function(){var M={dark:"#0e131b",light:"#faf5ec"},mq=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;window.setCT=function(m,s){if(m!=="light"&&m!=="dark"&&m!=="auto")m="dark";if(!s){try{localStorage.setItem("cth",m)}catch(e){}}window.CTM=m;var r=m==="auto"?(mq&&mq.matches?"light":"dark"):m;document.documentElement.setAttribute("data-theme",r);var t=document.querySelector('meta[name="theme-color"]');if(t)t.content=M[r]};var v="dark";try{v=localStorage.getItem("cth")||"dark"}catch(e){}setCT(v,1);try{mq&&mq.addEventListener("change",function(){if(window.CTM==="auto")setCT("auto",1)})}catch(e){}})()</script><script src="cafe-qr.js"></script>
+</head><body>
 <header><h1>🧾 The Yuvi's Cafe – Counter</h1><div class="bar"><span id="st">Press Start</span><label><input type="checkbox" id="auto" checked> Auto print</label><label><input type="checkbox" id="rb"> RawBT (Android)</label><button id="go">Start</button><button class="g x" id="stp" style="display:none">⏹ Stop</button><button class="g" id="pr">Connect printer</button><button id="nb">🧾 Naya Bill</button><button class="g" id="itb">📋 Items</button><a class="gl" href="https://anuj77213.github.io/YSMC/" target="_blank" rel="noopener">🌐 Website</a><button class="g" id="hv">📁 History (0)</button><button class="g x" id="da" style="display:none">🗑 Delete</button><button class="g" id="test">Test print</button></div></header>
 <div class="hint">Naye orders yahan dikhenge aur <b>bill apne aap print hoga</b> 🖨️</div><div class="sech" id="sech">Live Orders</div>
 <main id="list"><p class="n">Abhi koi live order nahi.</p></main>
@@ -127,7 +128,7 @@ function pump(){
 }
 function card(o){
   var d=done.indexOf(o.id)>=0,h=view==="hist";
-  return '<div class="o '+(d?'done':'new')+'"'+(o.src?' style="border:3px solid '+(o.src==="ZOMATO"?"#e23744":"#fc8019")+'"':'')+'>'+(h?'':'<button class="cl" data-c="'+esc(o.id)+'" aria-label="Close order" title="Order band karein">✕</button>')+'<h3>'+(o.src?'<span class="tb" style="background:'+(o.src==="ZOMATO"?"#e23744":"#fc8019")+'">'+esc(o.src)+'</span>':'')+(o.table?'<span class="tb">Table '+esc(o.table)+'</span>':'')+'#'+esc(o.id)+' <span class="bd '+(d?'d">✓ PRINT HO GAYA':'n">NAYA')+'</span></h3><div class="n">'+(h?new Date(o.ts).toLocaleString("en-IN"):new Date(o.ts).toLocaleTimeString("en-IN"))+(o.name?' · '+esc(o.name):'')+(o.ph?' · <a href="tel:'+esc(o.ph)+'" style="color:inherit;font-weight:700">📞 '+esc(o.ph)+'</a>':'')+'</div><ul>'+o.items.map(function(l){var a=String(l).split("|");return '<li>'+esc(a[0])+' x '+esc(a[1])+'</li>'}).join("")+'</ul>'+(o.src?'':'<b>₹'+esc(o.total)+'</b>')+(o.note?'<div class="n">Note: '+esc(o.note)+'</div>':'')+'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+($("rb").checked?'<a class="pbtn'+(d?' dn':'')+'" data-p="'+esc(o.id)+'" href="'+rbUrl(o)+'">🖨 '+(d?'Dobara print':'Print')+' (RawBT)</a>':'<button class="g" data-i="'+esc(o.id)+'">'+(d?'Dobara print':'Reprint')+'</button>')+(o.src?'':'<button class="g" data-w="'+esc(o.id)+'">📲 WhatsApp</button>')+(h?'<button class="g x" data-x="'+esc(o.id)+'">🗑 Delete</button>':'')+'</div></div>';
+  return '<div class="o '+(d?'done':'new')+'"'+(o.src?' style="border:3px solid '+(o.src==="ZOMATO"?"#e23744":"#fc8019")+'"':'')+'>'+ribbon(o)+(h?'':'<button class="cl" data-c="'+esc(o.id)+'" aria-label="Close order" title="Order band karein">✕</button>')+'<h3>'+(o.src?'<span class="tb" style="background:'+(o.src==="ZOMATO"?"#e23744":"#fc8019")+'">'+esc(o.src)+'</span>':'')+(o.table?'<span class="tb">Table '+esc(o.table)+'</span>':'')+'#'+esc(o.id)+' <span class="bd '+(d?'d">✓ PRINT HO GAYA':'n">NAYA')+'</span></h3><div class="n">'+(h?new Date(o.ts).toLocaleString("en-IN"):new Date(o.ts).toLocaleTimeString("en-IN"))+(o.name?' · '+esc(o.name):'')+(o.ph?' · <a href="tel:'+esc(o.ph)+'" style="color:inherit;font-weight:700">📞 '+esc(o.ph)+'</a>':'')+'</div><ul>'+o.items.map(function(l){var a=String(l).split("|");return '<li>'+esc(a[0])+' x '+esc(a[1])+'</li>'}).join("")+'</ul>'+(o.src?'':'<b>₹'+esc(o.total)+'</b>')+(o.note?'<div class="n">Note: '+esc(o.note)+'</div>':'')+'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+(o.hold&&!d?'<button class="pbtn" data-a="'+esc(o.id)+'">✔ Accept &amp; Print</button>':'')+($("rb").checked?'<a class="pbtn'+(d?' dn':'')+'" data-p="'+esc(o.id)+'" href="'+rbUrl(o)+'">🖨 '+(d?'Dobara print':'Print')+' (RawBT)</a>':'<button class="g" data-i="'+esc(o.id)+'">'+(d?'Dobara print':'Reprint')+'</button>')+(o.src?'':'<button class="g" data-w="'+esc(o.id)+'">📲 WhatsApp</button>')+(h?'<button class="g x" data-x="'+esc(o.id)+'">🗑 Delete</button>':'')+'</div></div>';
 }
 function draw(){
   var h=view==="hist",list=h?hist.slice().sort(function(a,b){return b.ts-a.ts}):orders;
@@ -141,16 +142,22 @@ function add(o,fresh){
   if(!o||!Array.isArray(o.items)||!o.id||gone.indexOf(o.id)>=0||orders.some(function(x){return x.id===o.id})||hist.some(function(x){return x.id===o.id}))return;
   o.ph=String(o.ph||"").replace(/\D/g,"").slice(-10);
   if(done.indexOf(o.id)>=0){hist.unshift(o);saveH();draw();return}
+  if(o.vf==="no"&&qrHold())o.hold=1;
   orders.unshift(o);draw();
-  if($("auto").checked){queue.push(o);pump()}if(fresh)beep();
+  if(!o.hold&&$("auto").checked){queue.push(o);pump()}if(fresh)beep();
 }
 var ES=null,WL=null;
+function qrKey(){try{return localStorage.getItem("yc_qrkey")||""}catch(e){return""}}
+function qrHold(){try{return localStorage.getItem("yc_qrhold")!=="0"}catch(e){return true}}
+var VQ=Promise.resolve();
+function vfy(o){if(o.src)return Promise.resolve("staff");var k=qrKey();if(!o.q||!k)return Promise.resolve("no");return CQ.sign(k,CQ.msg(o)).then(function(s){return s&&s===o.q?"qr":"no"})}
+function ribbon(o){var v=o.vf;if(v==="qr")return'<div class="vf ok">✅ From Cafe · QR se verified</div>';if(v==="staff")return'<div class="vf st">🛵 Staff ne daala</div>';if(v==="no")return'<div class="vf bad">⚠ Bina QR ka order'+(o.hold?' · print ruka hai':(o.acc?' · aapne accept kiya':''))+'</div>';return""}
 function connect(){
   if(ES)ES.close();
   var es=ES=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=12h");
   es.onopen=function(){$("st").textContent="● Connected, waiting for orders"};
   es.onerror=function(){$("st").textContent="Reconnecting…"};
-  es.onmessage=function(e){try{var m=JSON.parse(e.data);if(m.event==="message"){var o=JSON.parse(m.message);if(m.time)o.ts=m.time*1000;add(o,true)}}catch(x){}};
+  es.onmessage=function(e){try{var m=JSON.parse(e.data);if(m.event==="message"){var o=JSON.parse(m.message);if(m.time)o.ts=m.time*1000;VQ=VQ.then(function(){return vfy(o)}).then(function(v){o.vf=v;add(o,true)})}}catch(x){}};
 }
 function lock(){try{navigator.wakeLock.request("screen").then(function(l){WL=l}).catch(function(){})}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(started&&!document.hidden)lock()});
@@ -158,11 +165,11 @@ $("go").onclick=function(){this.style.display="none";$("stp").style.display="";s
 $("stp").onclick=function(){if(!confirm("Orders lena band kar dein? Nayi orders tab tak nahi aayengi jab tak Start na dabayein."))return;started=false;if(ES){ES.close();ES=null}try{if(WL){WL.release();WL=null}}catch(e){}this.style.display="none";$("go").style.display="";$("st").textContent="Band hai. Start dabayein"};
 $("auto").onchange=function(){if(this.checked){orders.slice().forEach(function(o){mark(o.id);archive(o.id)})}draw()};
 if(navigator.serial){$("pr").onclick=function(){navigator.serial.requestPort().then(openPort).catch(function(){});};navigator.serial.addEventListener("disconnect",function(){port=null;$("pr").textContent="Connect printer"})}else{$("pr").style.display="none"}
-$("test").onclick=function(){var t={id:"TEST"+Date.now().toString(36).slice(-3).toUpperCase(),table:"1",name:"Test",note:"Test bill",items:["2|Veggie Pizza|210","1|Cold Coffee|115"],total:535,ts:Date.now()};if($("rb").checked)add(t,false);else{queue.push(t);pump()}};
+$("test").onclick=function(){var t={id:"TEST"+Date.now().toString(36).slice(-3).toUpperCase(),table:"1",name:"Test",note:"Test bill",items:["2|Veggie Pizza|210","1|Cold Coffee|115"],total:535,ts:Date.now(),vf:"local"};if($("rb").checked)add(t,false);else{queue.push(t);pump()}};
 $("rb").onchange=draw;if(/Android/i.test(navigator.userAgent))$("rb").checked=true;
 $("hv").onclick=function(){view=view==="hist"?"live":"hist";draw()};
 $("da").onclick=function(){if(!hist.length||!confirm("History ke saare "+hist.length+" orders delete kar dein? Ye wapas nahi aayenge."))return;hist.forEach(function(o){gone.push(o.id)});hist=[];saveH();draw()};
-$("list").onclick=function(e){var Q="Ye order pehle print ho chuka hai. Dobara print karein?";
+$("list").onclick=function(e){var Q="Ye order pehle print ho chuka hai. Dobara print karein?";var ab=e.target.closest("[data-a]");if(ab){var ao=find(ab.getAttribute("data-a"));if(ao){ao.hold=0;ao.acc=1;if($("rb").checked){draw()}else{queue.push(ao);pump();draw()}}return}
   var wb=e.target.closest("[data-w]");if(wb){var wo=find(wb.getAttribute("data-w"));if(wo){var t=NAME+"\nBill #"+wo.id+"\n";wo.items.forEach(function(l){var a=String(l).split("|");t+=a[0]+" x "+a[1]+" = Rs "+(a[0]*a[2]||0)+"\n"});if(wo.disc)t+="Discount: -Rs "+wo.disc+"\n";t+="TOTAL: Rs "+wo.total+"\nThank you! Visit again";window.open("https://wa.me/"+(wo.ph?"91"+wo.ph:"")+"?text="+encodeURIComponent(t))}return}
   var cb=e.target.closest("[data-c]");if(cb){var cid=cb.getAttribute("data-c");if(confirm("Ye order band kar dein? Ye print nahi hoga aur list se hat jayega.")){orders=orders.filter(function(o){return o.id!==cid});queue=queue.filter(function(o){return o.id!==cid});hist=hist.filter(function(o){return o.id!==cid});gone.push(cid);saveH();draw()}return}
   var xb=e.target.closest("[data-x]");if(xb){var xid=xb.getAttribute("data-x");if(confirm("Ye order delete kar dein?")){hist=hist.filter(function(o){return o.id!==xid});gone.push(xid);saveH();draw()}return}
