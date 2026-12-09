@@ -153,7 +153,6 @@ html.qr .qrtb{display:block;margin:14px 0 4px;padding:13px 16px;border-radius:16
 html.qr .qrtb b{font-weight:800}
 html.qr #tlb,html.qr #tbs{display:none!important}
 </style>
-<script src="cafe-qr.js?v=5"></script>
 </head>
 <body>
 <div id="rmb"><span>🛵 RIDER MODE · Swiggy / Zomato</span><button id="rmx" type="button">Band karein</button></div>
@@ -243,11 +242,9 @@ CAFE.staffPass = "yuvi123";  // 🛵 Swiggy/Zomato staff password: ise apna rakh
 function $(i){return document.getElementById(i)}
 function inr(n){return "₹"+n}
 var m = location.hash.match(/^#table-(\d+)$/); if (m && +m[1] >= 1 && +m[1] <= CAFE.tables) CAFE.table = m[1];
-var __qp = new URLSearchParams(location.search), __qt = +__qp.get("t"), __qk = __qp.get("k");
+var __qt = +new URLSearchParams(location.search).get("t");
 var __viaQR = (__qt >= 1 && __qt <= CAFE.tables);
 if (__viaQR) { CAFE.table = String(__qt); document.documentElement.classList.add("qr"); document.getElementById("qrtb").innerHTML = "📍 Aapka table: <b>Table " + __qt + "</b>"; }
-try{if (__qk) sessionStorage.setItem("yc_qk", __qk.slice(0,40))}catch(e){}
-function qkey(){try{return sessionStorage.getItem("yc_qk")||""}catch(e){return ""}}
 document.title = CAFE.name + " – Order Online";
 $("bn").textContent = CAFE.name; $("bs").textContent = CAFE.place; $("eye").textContent = CAFE.eyebrow;
 $("addr").textContent = CAFE.address;
@@ -365,14 +362,11 @@ function sendToCounter(){
   unlock();
   var id = oid, t = totals(), L = [];
   items.forEach(function(i){var q = cart[i.id]; if (q) L.push(q+"|"+i.name+"|"+i.price)});
-  var o = {id:oid, web:rm ? 0 : 1, table:rm ? "" : CAFE.table, name:rm ? "" : $("nm").value.trim().slice(0,40), ph:rm ? "" : $("ph").value.replace(/\D/g,"").slice(-10), note:$("nt").value.trim().slice(0,200), items:L, total:t.s, ts:Date.now()};
+  var o = {id:oid, web:rm ? 0 : 1, qr:(!rm && __viaQR) ? 1 : 0, table:rm ? "" : CAFE.table, name:rm ? "" : $("nm").value.trim().slice(0,40), ph:rm ? "" : $("ph").value.replace(/\D/g,"").slice(-10), note:$("nt").value.trim().slice(0,200), items:L, total:t.s, ts:Date.now()};
   if (rm){o.src = platform; o.oid = $("ro").value.trim().slice(0,30); o.total = 0}
   var bad = "⚠ Order counter tak nahi pahuncha. Internet check karke dobara try karein, ya counter par bata dein.";
   showOk("Order #"+oid+" bhej rahe hain…");
-  var post = function(){
   try{fetch("https://ntfy.sh/"+CAFE.printTopic, {method:"POST", body:JSON.stringify(o), keepalive:true}).then(function(r){if (!r.ok) throw 0; sent = true; okBig(id, rm ? "Counter par " + platform + " ka bill print hoga." : "Cafe ko order mil gaya. Print confirm hone ka intezaar…"); chime(); waitAck(id)}).catch(function(){showOk(bad)})}catch(e){showOk(bad)}
-  };
-  if (rm || !qkey()) post(); else {var _p = false, _go = function(s){if (_p) return; _p = true; if (s) o.q = s; post()}; try{CQ.sign(qkey(), CQ.msg(o)).then(_go, function(){_go()})}catch(e){_go()} setTimeout(function(){_go()}, 4000)}
 }
 function message(){
   var t = totals(), s = "*Naya Order*" + (oid ? " #" + oid : "") + (CAFE.table ? "\nTable: " + CAFE.table : "") + "\nNaam: " + ($("nm").value || "-") + "\n\n";
