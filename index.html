@@ -151,9 +151,9 @@ body.rm #rv{display:grid}body.rm #rs{display:flex}
 .qrtb{display:none}
 html.qr .qrtb{display:block;margin:14px 0 4px;padding:13px 16px;border-radius:16px;background:#fff1d6;border:1px solid #f3d29c;color:#7a3b12;font-size:15px}
 html.qr .qrtb b{font-weight:800}
-html.qr label[for="nm"],html.qr #nm,html.qr #tlb,html.qr #tbs{display:none!important}
+html.qr #tlb,html.qr #tbs{display:none!important}
 </style>
-<script src="cafe-qr.js"></script>
+<script src="cafe-qr.js?v=5"></script>
 </head>
 <body>
 <div id="rmb"><span>🛵 RIDER MODE · Swiggy / Zomato</span><button id="rmx" type="button">Band karein</button></div>
@@ -194,7 +194,7 @@ html.qr label[for="nm"],html.qr #nm,html.qr #tlb,html.qr #tbs{display:none!impor
   <div class="box" id="lines"></div>
   <div class="box bill"><div><span>Item total</span><span id="tot0"></span></div><div class="t"><span>To pay</span><span id="tot"></span></div></div>
   <label for="nt">Cooking instructions (optional)</label><textarea id="nt" rows="2" placeholder="Jaise: teekha kam, extra chutney"></textarea>
-  <label for="nm">Aapka naam (optional)</label><input id="nm" placeholder="Naam likhein">
+  <label for="nm">Aapka naam *</label><input id="nm" placeholder="Apna naam likhein (zaroori)" maxlength="40" autocomplete="given-name">
   <label for="ph">Mobile number (optional)</label><input id="ph" type="tel" inputmode="numeric" maxlength="16" autocomplete="tel-national" placeholder="10 digit mobile number">
   <div id="qrtb" class="qrtb"></div><label id="tlb">Apna table number chunein</label><div class="tbs" id="tbs" role="group" aria-label="Table number"></div>
   <div id="rv"><label>Kaun sa order hai?</label><div style="display:flex;gap:10px"><button type="button" class="pf" data-pf="ZOMATO" style="background:#e23744">ZOMATO</button><button type="button" class="pf" data-pf="SWIGGY" style="background:#fc8019">SWIGGY</button></div><input id="ro" placeholder="Order ID (optional)" autocomplete="off"></div>
@@ -365,7 +365,7 @@ function sendToCounter(){
   unlock();
   var id = oid, t = totals(), L = [];
   items.forEach(function(i){var q = cart[i.id]; if (q) L.push(q+"|"+i.name+"|"+i.price)});
-  var o = {id:oid, table:rm ? "" : CAFE.table, name:rm ? "" : $("nm").value.trim().slice(0,40), ph:rm ? "" : $("ph").value.replace(/\D/g,"").slice(-10), note:$("nt").value.trim().slice(0,200), items:L, total:t.s, ts:Date.now()};
+  var o = {id:oid, web:rm ? 0 : 1, table:rm ? "" : CAFE.table, name:rm ? "" : $("nm").value.trim().slice(0,40), ph:rm ? "" : $("ph").value.replace(/\D/g,"").slice(-10), note:$("nt").value.trim().slice(0,200), items:L, total:t.s, ts:Date.now()};
   if (rm){o.src = platform; o.oid = $("ro").value.trim().slice(0,30); o.total = 0}
   var bad = "⚠ Order counter tak nahi pahuncha. Internet check karke dobara try karein, ya counter par bata dein.";
   showOk("Order #"+oid+" bhej rahe hain…");
@@ -380,7 +380,7 @@ function message(){
   if ($("nt").value.trim()) s += "\nNote: " + $("nt").value.trim() + "\n";
   return s + "\n*Total: " + inr(t.s) + "*";
 }
-$("send").onclick = function(){if (!rm && $("ph").value.trim() && $("ph").value.replace(/\D/g,"").slice(-10).length !== 10){alert("Mobile number 10 digit ka hona chahiye."); return;} if (!CAFE.table){alert("Pehle apna table number chunein (1 se "+CAFE.tables+")"); return;} ensureId(); sendToCounter()};
+$("send").onclick = function(){if (!rm && !$("nm").value.trim()){alert("Pehle apna naam likhein."); $("nm").focus(); return;} if (!rm && $("ph").value.trim() && $("ph").value.replace(/\D/g,"").slice(-10).length !== 10){alert("Mobile number 10 digit ka hona chahiye."); return;} if (!CAFE.table){alert("Pehle apna table number chunein (1 se "+CAFE.tables+")"); return;} ensureId(); sendToCounter()};
 function pfUI(){[].forEach.call(document.querySelectorAll(".pf"), function(b){b.classList.toggle("on", b.getAttribute("data-pf") === platform)})}
 function drawer(on){$("dr").classList.toggle("on", on); if (on){$("dpw").style.display = "none"; $("dpi").value = ""; $("dsw").style.display = rm ? "none" : ""; $("dex").style.display = rm ? "" : "none"; $("dlk").style.display = trusted() ? "" : "none"}}
 function trusted(){try{return localStorage.getItem("staffOK") === CAFE.staffPass}catch(e){return false}}
