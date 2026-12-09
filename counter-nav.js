@@ -42,12 +42,6 @@ document.body.appendChild(sh);
 if($("itk")){$("nvset").appendChild($("itk"));$("itk").addEventListener("click",function(){sh.classList.remove("on")})}
 function thMark(){var m=window.CTM||"dark";[].forEach.call(sh.querySelectorAll("[data-th]"),function(b){b.classList.toggle("on",b.getAttribute("data-th")===m)})}
 sh.addEventListener("click",function(e){var b=e.target.closest("[data-th]");if(b&&window.setCT){window.setCT(b.getAttribute("data-th"));thMark()}});
-var qs=document.createElement("div");qs.id="qrs";
-qs.innerHTML='<b>🔒 QR se order</b><span class="n">Table ke QR wali key yahan daalein. Jo order is key se verify hoga, uspar "From Cafe" likha aayega.</span><input id="qrk" type="password" autocomplete="off" placeholder="QR key"><button type="button" class="g" id="qrsv">Key save karo</button><label><input type="checkbox" id="qrh" checked> Bina QR ke order print se pehle poochein</label><span id="qrm" class="n"></span>';
-$("nvset").appendChild(qs);
-function qrMark(){try{var k=localStorage.getItem("yc_qrkey")||"";$("qrm").textContent=k?"Key save hai ✓ (…"+k.slice(-3)+")":"Abhi koi key save nahi hai.";$("qrh").checked=localStorage.getItem("yc_qrhold")!=="0"}catch(e){}}
-$("qrsv").onclick=function(){var v=$("qrk").value.trim();if(!v){$("qrm").textContent="Pehle key likhein.";return}try{localStorage.setItem("yc_qrkey",v)}catch(e){$("qrm").textContent="Browser ne save nahi kiya.";return}$("qrk").value="";qrMark()};
-$("qrh").onchange=function(){try{localStorage.setItem("yc_qrhold",this.checked?"1":"0")}catch(e){}};
 function closeAll(){["mb","im","ifm","gh"].forEach(function(i){var e=$(i);if(e){e.classList.remove("on");if(i==="gh")e.style.display="none"}});sh.classList.remove("on")}
 function click(id){var b=$(id);if(b)b.click()}
 function mark(){
@@ -62,7 +56,7 @@ function go(n){
   else if(n==="items"){closeAll();click("itb")}
   else if(n==="hist"){closeAll();if(view!=="hist")click("hv")}
   else if(n==="web"){window.open(SITE,"_blank","noopener")}
-  else{thMark();qrMark();sh.classList.add("on")}
+  else{thMark();sh.classList.add("on")}
   mark();
 }
 nv.onclick=function(e){var b=e.target.closest("[data-n]");if(b)go(b.getAttribute("data-n"))};
