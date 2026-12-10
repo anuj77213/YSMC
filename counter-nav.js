@@ -38,7 +38,7 @@ document.body.appendChild(nv);
 var sh=document.createElement("div");sh.id="nvs";
 sh.innerHTML='<div id="nvp"><b>Settings</b><div id="thm"><span class="n">Theme</span><div class="seg"><button type="button" class="g" data-th="auto">Auto</button><button type="button" class="g" data-th="light">☀️ Light</button><button type="button" class="g" data-th="dark">🌙 Dark</button></div></div><div id="nvm"><button type="button" class="g" data-n="web">🌐 Website kholo</button></div><div id="nvset"></div><button type="button" class="g" id="nvx">Band karein</button></div>';
 document.body.appendChild(sh);
-[$("auto")&&$("auto").parentNode,$("rb")&&$("rb").parentNode,$("pr"),$("test")].forEach(function(e){if(e)$("nvset").appendChild(e)});
+[$("auto")&&$("auto").parentNode,$("rb")&&$("rb").parentNode,$("kot")&&$("kot").parentNode,$("pr"),$("test")].forEach(function(e){if(e)$("nvset").appendChild(e)});
 if($("itk")){$("nvset").appendChild($("itk"));$("itk").addEventListener("click",function(){sh.classList.remove("on")})}
 function thMark(){var m=window.CTM||"dark";[].forEach.call(sh.querySelectorAll("[data-th]"),function(b){b.classList.toggle("on",b.getAttribute("data-th")===m)})}
 sh.addEventListener("click",function(e){var b=e.target.closest("[data-th]");if(b&&window.setCT){window.setCT(b.getAttribute("data-th"));thMark()}});
