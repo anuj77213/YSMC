@@ -41,7 +41,7 @@ a.gl{font-weight:700;border:1px solid #f3e5cd;border-radius:99px;padding:6px 14p
 <div id="mb"><div class="mh"><h2>🧾 Naya Bill (manual)</h2><button class="g" id="mx">✕ Band karein</button></div>
 <div class="mt2"><input id="ms" placeholder="🔍 Dish dhundein…" style="flex:1 1 100%"><input id="mcn" placeholder="Extra item ka naam" style="flex:2 1 140px"><input id="mcp" type="number" inputmode="numeric" placeholder="₹ price" style="flex:1 1 80px"><button class="g" id="mca">+ Add</button></div>
 <div id="mchips"></div><div id="mlist"></div>
-<div class="mf"><div style="display:flex;gap:8px"><input id="mt" placeholder="Table (optional)" style="width:36%"><input id="mn" placeholder="Naam (optional)" style="flex:1"></div><input id="mph" type="tel" inputmode="numeric" maxlength="16" placeholder="Customer mobile number (optional)"><div style="display:flex;gap:8px"><input id="md" type="number" inputmode="numeric" placeholder="Discount ₹" style="flex:1"><select id="mpay" style="flex:1"><option>Cash</option><option>UPI</option><option>Card</option></select></div><div style="display:flex;gap:8px;align-items:center"><b id="mtot" style="flex:1;font-size:18px">₹0</b><button class="g" id="mcl">Clear</button><button id="mpr">🖨 Print Bill</button></div></div></div>
+<div class="mf"><div style="display:flex;gap:8px"><input id="mt" placeholder="Table (optional)" style="width:36%"><input id="mn" placeholder="Naam (optional)" style="flex:1"></div><input id="mbn" placeholder="Bill No (khud daal sakte hain, optional)" maxlength="8"><input id="mph" type="tel" inputmode="numeric" maxlength="16" placeholder="Customer mobile number (optional)"><div style="display:flex;gap:8px"><input id="md" type="number" inputmode="numeric" placeholder="Discount ₹" style="flex:1"><select id="mpay" style="flex:1"><option>Cash</option><option>UPI</option><option>Card</option></select></div><div style="display:flex;gap:8px;align-items:center"><b id="mtot" style="flex:1;font-size:18px">₹0</b><button class="g" id="mcl">Clear</button><button id="mpr">🖨 Print Bill</button></div></div></div>
 <div id="im"><div class="mh"><h2>📋 Items</h2><button id="imn">➕ Naya Item</button><button class="g" id="imx">✕</button></div><div class="mt2"><input id="is" placeholder="🔍 Dhundein…" style="flex:1 1 100%"><button class="g" id="ilow">⚠ Kam stock</button></div><div id="il"></div><div class="mf" id="mf"></div></div>
 <div id="ifm"><div class="mh"><h2 id="iht">Add Menu Item</h2><button class="g" id="ifx">✕</button></div><div id="ifb" style="padding:14px 16px;display:grid;gap:8px;max-width:480px;width:100%;box-sizing:border-box">
 <label>Item Name *</label><input id="fn" placeholder="Tap to Enter"><label>Item Image</label><input id="fi" type="file" accept="image/*"><img id="fpv" alt="" style="display:none;width:90px;height:90px;object-fit:cover;border-radius:12px">
@@ -97,18 +97,20 @@ var BU={};
 function bmpURL(k){if(BU[k])return BU[k];var m=BMP[k],u=b64u8(m.d),bpr=m.w/8,c=document.createElement("canvas");c.width=m.w;c.height=m.h;var x=c.getContext("2d"),im=x.createImageData(m.w,m.h),i,j,p,v;for(j=0;j<m.h;j++)for(i=0;i<m.w;i++){v=(u[j*bpr+(i>>3)]>>(7-(i&7)))&1?0:255;p=(j*m.w+i)*4;im.data[p]=im.data[p+1]=im.data[p+2]=v;im.data[p+3]=255}x.putImageData(im,0,0);return BU[k]=c.toDataURL("image/png")}
 function cat(P){var n=0,i,o,p=0;for(i=0;i<P.length;i++)n+=P[i].length;o=new Uint8Array(n);for(i=0;i<P.length;i++){o.set(P[i],p);p+=P[i].length}return o}
 function u8b64(u){var s="",i;for(i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+function bnHtml(o,R){var l="Bill No: "+o.id,m=o.ph?"Mob: "+o.ph:"";return m&&l.length+m.length<=31?R(esc(l),esc(m),'font-size:10px;white-space:nowrap'):'<div>'+esc(l)+'</div>'+(m?'<div>'+esc(m)+'</div>':'')}
+function bnRaw(o){var l="Bill No: "+ascii(o.id),m=o.ph?"Mob: "+ascii(o.ph):"";return m&&l.length+m.length+1<=32?[lr(l,m)]:(m?[l,m]:[l])}
 function isKot(o){return !!(o.kot||($("kot")&&$("kot").checked&&!o.man))}
 function kbill(o){
   var b=bd(o.ts),R=function(l,r,st){return'<div class="r"'+(st?' style="'+st+'"':'')+'><span>'+l+'</span><span>'+r+'</span></div>'},
   h='<div class="c" style="font-size:22px;font-weight:900">TABLE '+esc(tno(o.table)||"-")+'</div><div class="c" style="font-size:11px">#'+esc(o.id)+' | '+b.d+' '+b.t+'</div><hr>'
-  +(o.name?'<div>Naam: <b>'+esc(o.name)+'</b></div>':'')+(o.ph?'<div style="font-size:14px;font-weight:900">Mob: '+esc(o.ph)+'</div>':'')+((o.name||o.ph)?'<hr>':'');
+  +(o.name?'<div>Naam: <b>'+esc(o.name)+'</b></div>':'')+(o.ph?'<div>Mob: '+esc(o.ph)+'</div>':'')+((o.name||o.ph)?'<hr>':'');
   o.items.forEach(function(l){var a=String(l).split("|");h+='<div class="r" style="font-size:13px;font-weight:700;gap:6px"><span style="overflow-wrap:anywhere">'+esc(a[0])+' x '+esc(a[1])+'</span><span style="white-space:nowrap">'+money(a[0]*a[2])+'</span></div>'});
   return h+'<hr>'+R('Total :',money(o.total),'font-size:15px;font-weight:900')+'<hr><br><br><br>';
 }
 function kraw(o){
   var enc=new TextEncoder(),P=[enc.encode("\x1b@\x1ba\x00")],T=function(s){P.push(enc.encode(s+"\n"))},hr="-".repeat(32),b=bd(o.ts);
   T("\x1ba\x01\x1bE\x01\x1d!\x11TABLE "+ascii(tno(o.table)||"-")+"\x1d!\x00\x1bE\x00");T("#"+ascii(o.id)+" | "+b.d+" "+b.t);T("\x1ba\x00"+hr);
-  if(o.name)wrapw(ascii("Naam: "+o.name),32).forEach(T);if(o.ph)T("\x1bE\x01\x1d!\x01Mob: "+ascii(o.ph)+"\x1d!\x00\x1bE\x00");if(o.name||o.ph)T(hr);
+  if(o.name)wrapw(ascii("Naam: "+o.name),32).forEach(T);if(o.ph)T("Mob: "+ascii(o.ph));if(o.name||o.ph)T(hr);
   o.items.forEach(function(l){var a=String(l).split("|"),ln=wrapw(ascii(a[0]+" x "+a[1]),22);ln.forEach(function(r,k){T("\x1bE\x01"+(k===ln.length-1?lr(r,money(a[0]*a[2])):r)+"\x1bE\x00")})});
   T(hr);T("\x1bE\x01\x1d!\x01"+lr("Total :",money(o.total))+"\x1d!\x00\x1bE\x00");T(hr);T("");T("");T("");T("");
   return cat(P);
@@ -124,7 +126,7 @@ function bill(o){
   if(isKot(o))return kbill(o);
   var b=bd(o.ts),R=function(l,r,s){return'<div class="r"'+(s?' style="'+s+'"':'')+'><span>'+l+'</span><span>'+r+'</span></div>'};
   var h='<div class="yb"><img class="bm" alt="" src="'+bmpURL("logo")+'"><div class="c"><div style="font-size:17px;font-weight:900;line-height:1.2;white-space:nowrap;text-align:center;letter-spacing:0">'+esc(BILLNAME)+'</div><div>'+esc(ADDR)+'</div><div style="font-size:14px;font-weight:700">Ph: '+esc(PHONE)+'</div></div><hr>'
-  +R('DATE : '+b.d,'TIME : '+b.t,'font-size:10px;white-space:nowrap')+R('TABLE NO. : '+esc(tno(o.table)),'USER : '+esc(String(o.name||"").slice(0,8)),'font-size:10px;white-space:nowrap')+'<div>Bill No : '+esc(o.id)+'</div>'+(o.name&&String(o.name).length>8?'<div>Name : '+esc(o.name)+'</div>':'')+(o.ph?'<div style="font-size:14px;font-weight:900">Mob : '+esc(o.ph)+'</div>':'')+'<hr>'
+  +R('DATE : '+b.d,'TIME : '+b.t,'font-size:10px;white-space:nowrap')+R('TABLE NO. : '+esc(tno(o.table)),'USER : '+esc(String(o.name||"").slice(0,8)),'font-size:10px;white-space:nowrap')+bnHtml(o,R)+(o.name&&String(o.name).length>8?'<div>Name : '+esc(o.name)+'</div>':'')+'<hr>'
   +'<div class="it"><span>Item Name</span><span>Qty</span><span>Rate</span><span>Amount</span></div><hr>';
   o.items.forEach(function(l){var a=String(l).split("|");h+='<div class="it"><span>'+esc(a[1])+'</span><span>'+esc(a[0])+'</span><span>'+esc(rate(a[2]))+'</span><span>'+money(a[0]*a[2])+'</span></div>'});
   h+='<hr>'+(o.disc?R('Discount','-'+money(o.disc)):'')+(o.tax?R('GST (incl.)',money(o.tax)):'')+R('Total :',money(o.total),'font-size:16px;font-weight:900');
@@ -137,7 +139,7 @@ function rawData(o){
   var enc=new TextEncoder(),P=[enc.encode("\x1b@\x1ba\x01")],T=function(s){P.push(enc.encode(s+"\n"))},hr="-".repeat(32),b=bd(o.ts);
   rast("logo").forEach(function(r){P.push(r)});
   T("\x1bE\x01\x1d!\x11"+BILLNAME+"\x1d!\x00\x1bE\x00");T(ascii(ADDR));T("Ph: "+PHONE);T("\x1ba\x00"+hr);
-  T(lr("DATE : "+b.d,"TIME : "+b.t));T(lr("TABLE NO. : "+tno(o.table),"USER : "+String(o.name||"").slice(0,9)));T("Bill No : "+ascii(o.id));if(o.name&&String(o.name).length>9)wrapw(ascii("Name : "+o.name),32).forEach(T);if(o.ph)T("\x1bE\x01\x1d!\x01Mob : "+o.ph+"\x1d!\x00\x1bE\x00");T(hr);
+  T(lr("DATE : "+b.d,"TIME : "+b.t));T(lr("TABLE NO. : "+tno(o.table),"USER : "+String(o.name||"").slice(0,9)));bnRaw(o).forEach(T);if(o.name&&String(o.name).length>9)wrapw(ascii("Name : "+o.name),32).forEach(T);T(hr);
   T("Item Name".padEnd(12)+" "+"Qty".padStart(3)+" "+"Rate".padStart(6)+" "+"Amount".padStart(8));T(hr);
   o.items.forEach(function(l){irow(String(l).split("|")).forEach(T)});
   T(hr);if(o.disc)T(lr("Discount","-"+money(o.disc)));if(o.tax)T(lr("GST (incl.)",money(o.tax)));
@@ -252,7 +254,7 @@ function mDraw(){
   $("mlist").innerHTML=ITEMS.map(function(it,i){return{it:it,i:i}}).filter(function(x){return(mcat==="Sab"||x.it.c===mcat)&&(!qs||x.it.n.toLowerCase().indexOf(qs)>-1)}).map(function(x){var q=mq[x.i]||0,it=x.it;return '<div class="mi'+(q?' on':'')+'"><div><b>'+esc(it.n)+'</b><div class="n">₹'+it.p+(it.t?' +'+it.t+'%':'')+(it.s!=null?(it.s>0?' · stock '+it.s:' · <span style="color:#c0392b">stock khatam</span>'):'')+'</div></div><div class="q"><button class="g" data-a="-" data-k="'+x.i+'">−</button><span>'+q+'</span><button data-a="+" data-k="'+x.i+'">+</button></div></div>'}).join("")||'<p class="n" style="padding:16px">Kuch nahi mila</p>';
   var t=mTot(),d=Math.min(t[0],+$("md").value||0);$("mtot").textContent="₹"+Math.round(t[0]-d)+" ("+t[1]+" items)";
 }
-function mReset(){mq={};ITEMS.length=BASE;CATS=["Sab"];ITEMS.forEach(function(it){if(CATS.indexOf(it.c)<0)CATS.push(it.c)});mcat="Sab";mqs="";["ms","mcn","mcp","mt","mn","mph","md"].forEach(function(i){$(i).value=""})}
+function mReset(){mq={};ITEMS.length=BASE;CATS=["Sab"];ITEMS.forEach(function(it){if(CATS.indexOf(it.c)<0)CATS.push(it.c)});mcat="Sab";mqs="";["ms","mcn","mcp","mt","mn","mbn","mph","md"].forEach(function(i){$(i).value=""})}
 build();
 $("nb").onclick=function(){mReset();mDraw();$("mb").classList.add("on")};
 $("mx").onclick=function(){$("mb").classList.remove("on")};
@@ -265,11 +267,13 @@ $("mb").onclick=function(e){
 };
 function setStock(it,s){it.s=s;if(it.b){ST.ed[it.n]=ST.ed[it.n]||{};ST.ed[it.n].s=s}else ST.add.forEach(function(a){if(a.n===it.n)a.s=s})}
 $("mpr").onclick=function(){
+  var cid=$("mbn").value.trim().replace(/[^A-Za-z0-9\-\/]/g,"").slice(0,8);
+  if(cid&&(orders.concat(hist).some(function(x){return x.id===cid})||done.indexOf(cid)>=0||gone.indexOf(cid)>=0)){alert("Bill No "+cid+" pehle use ho chuka hai. Dusra number daalein.");return}
   var items=[],tot=0,tax=0;
   ITEMS.forEach(function(it,i){var q=mq[i];if(!q)return;var g=r2(gp(it));items.push(q+"|"+it.n+"|"+g);tot+=g*q;tax+=(g-g/(1+(it.t||0)/100))*q;if(it.s!=null)setStock(it,Math.max(0,it.s-q))});
   if(!items.length){alert("Pehle kuch items chunein");return}
   var d=Math.min(tot,+$("md").value||0);
-  var o={id:"B"+Date.now().toString(36).slice(-5).toUpperCase(),man:1,table:$("mt").value.trim().slice(0,10),name:$("mn").value.trim().slice(0,40),ph:$("mph").value.replace(/\D/g,"").slice(-10),note:"",items:items,total:Math.round(tot-d),tax:Math.round(tax),disc:d||0,pay:$("mpay").value,ts:Date.now()};
+  var o={id:cid||"B"+Date.now().toString(36).slice(-5).toUpperCase(),man:1,table:$("mt").value.trim().slice(0,10),name:$("mn").value.trim().slice(0,40),ph:$("mph").value.replace(/\D/g,"").slice(-10),note:"",items:items,total:Math.round(tot-d),tax:Math.round(tax),disc:d||0,pay:$("mpay").value,ts:Date.now()};
   stSave();$("mb").classList.remove("on");mReset();build();view="live";orders.unshift(o);draw();
   if($("rb").checked){location.href=rbUrl(o);setTimeout(function(){printed(o.id);draw()},400)}else{queue.push(o);pump()}
 };
