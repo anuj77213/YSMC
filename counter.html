@@ -99,6 +99,20 @@ function cat(P){var n=0,i,o,p=0;for(i=0;i<P.length;i++)n+=P[i].length;o=new Uint
 function u8b64(u){var s="",i;for(i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
 function bnHtml(o,R){var l="Bill No: "+o.id,m=o.ph?"Mob: "+o.ph:"";return m&&l.length+m.length<=31?R(esc(l),esc(m),'font-size:10px;white-space:nowrap'):'<div>'+esc(l)+'</div>'+(m?'<div>'+esc(m)+'</div>':'')}
 function bnRaw(o){var l="Bill No: "+ascii(o.id),m=o.ph?"Mob: "+ascii(o.ph):"";return m&&l.length+m.length+1<=32?[lr(l,m)]:(m?[l,m]:[l])}
+function nameBmp(n){
+  var W=384,H=46,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle="#000";x.textAlign="center";x.textBaseline="middle";
+  var fs=40,f=function(){x.font="bold "+fs+"px Arial,Helvetica,sans-serif"};f();
+  while(fs>18&&x.measureText(n).width>W-24){fs-=2;f()}
+  x.fillText(n,W/2,H/2+2);
+  var d=x.getImageData(0,0,W,H).data,bpr=W/8,u=new Uint8Array(bpr*H),y,i,p;
+  for(y=0;y<H;y++)for(i=0;i<W;i++){p=(y*W+i)*4;if(d[p]*.3+d[p+1]*.59+d[p+2]*.11<150)u[y*bpr+(i>>3)]|=0x80>>(i&7)}
+  return{w:W,h:H,d:u8b64(u)};
+}
+function nameP(P,T){
+  try{BMP.name=nameBmp(BILLNAME);rast("name").forEach(function(r){P.push(r)})}
+  catch(e){T("\x1bE\x01"+ascii(BILLNAME)+"\x1bE\x00")}
+}
 function nameRaw(n){return"\x1d!\x11"+ascii(n).split("'").join("\x1d!\x01'\x1d!\x11")+"\x1d!\x00"}
 function isKot(o){return !!(o.kot||($("kot")&&$("kot").checked&&!o.man))}
 function kbill(o){
@@ -139,7 +153,7 @@ function rawData(o){
   if(isKot(o))return kraw(o);
   var enc=new TextEncoder(),P=[enc.encode("\x1b@\x1ba\x01")],T=function(s){P.push(enc.encode(s+"\n"))},hr="-".repeat(32),b=bd(o.ts);
   rast("logo").forEach(function(r){P.push(r)});
-  T("\x1bE\x01"+nameRaw(BILLNAME)+"\x1bE\x00");T(ascii(ADDR));T("Ph: "+PHONE);T("\x1ba\x00"+hr);
+  nameP(P,T);T(ascii(ADDR));T("Ph: "+PHONE);T("\x1ba\x00"+hr);
   T(lr("DATE : "+b.d,"TIME : "+b.t));T(lr("TABLE NO. : "+tno(o.table),"USER : "+String(o.name||"").slice(0,9)));bnRaw(o).forEach(T);if(o.name&&String(o.name).length>9)wrapw(ascii("Name : "+o.name),32).forEach(T);T(hr);
   T("Item Name".padEnd(12)+" "+"Qty".padStart(3)+" "+"Rate".padStart(6)+" "+"Amount".padStart(8));T(hr);
   o.items.forEach(function(l){irow(String(l).split("|")).forEach(T)});
